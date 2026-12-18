@@ -12,7 +12,7 @@ $uid = requireUser();
 $st = db()->prepare('SELECT html FROM resources WHERE id = ? AND user_id = ?');
 $st->execute([(int)($_GET['id'] ?? 0), $uid]);
 $html = $st->fetchColumn();
-if ($html === false) {
+if ($html === false || $html === '') {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');
     exit('Esercitazione non trovata.');

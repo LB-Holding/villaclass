@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/style.css?v=scuola-6">
+<link rel="stylesheet" href="assets/style.css?v=scuola-7">
 </head>
 <body>
 
@@ -136,6 +136,10 @@
         <label class="grow">File HTML <input type="file" id="resFile" accept=".html,.htm,text/html" multiple></label>
         <button class="btn primary" id="resAdd" type="button">Importa</button>
       </div>
+      <div class="row res-row">
+        <label class="grow">oppure incolla un link <input type="url" id="resUrl" placeholder="https://… (pagina o file HTML del docente, Google Drive, claude.ai)"></label>
+        <button class="btn ghost" id="resAddUrl" type="button">Aggiungi da link</button>
+      </div>
       <p id="resMsg" class="muted small"></p>
     </div>
     <div class="row res-filter">
@@ -145,6 +149,7 @@
     <div id="resViewer" class="res-viewer hidden">
       <div class="row res-bar">
         <b id="resTitle"></b>
+        <button class="btn ghost small" type="button" data-translate-open>🌐 Traduci</button>
         <a class="btn ghost small" id="resNewTab" target="_blank" rel="noopener">Apri in una nuova scheda</a>
         <button class="btn ghost small" id="resClose" type="button">Chiudi</button>
       </div>
@@ -178,7 +183,15 @@
 </section>
 
 <div id="toast" class="toast hidden"></div>
-<script src="assets/app.js?v=scuola-9"></script>
-<script src="assets/chat.js?v=scuola-2"></script>
+<dialog id="trDialog" class="tr-dialog">
+  <form method="dialog" class="tr-head"><b>🌐 Traduci</b> <span class="muted small" id="trTarget"></span><button class="btn ghost small" value="close">Chiudi</button></form>
+  <label class="small muted">Testo da tradurre (puoi incollarlo o modificarlo)
+    <textarea id="trSource" rows="5"></textarea></label>
+  <div class="row"><button class="btn primary" type="button" id="trGo">Traduci</button>
+    <button class="btn ghost small" type="button" id="trRead" title="Ascolta il testo originale">🔊 Originale</button></div>
+  <div id="trOut" class="tr-out"></div>
+</dialog>
+<script src="assets/app.js?v=scuola-11"></script>
+<script src="assets/chat.js?v=scuola-3"></script>
 </body>
 </html>

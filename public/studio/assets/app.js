@@ -367,9 +367,12 @@ $('#tabs').addEventListener('click', e => {
 let learnHistory = [];
 
 const READ_BTN = '<button type="button" class="read-btn" data-read aria-label="Leggi ad alta voce" title="Leggi ad alta voce">🔊</button>';
+/** 🌐 accanto al 🔊 quando la materia è una lingua straniera (o l'app non è in italiano). */
+const TR_BTN = '<button type="button" class="read-btn tr-btn" data-translate aria-label="Traduci" title="Traduci nella lingua dell\'app">🌐</button>';
+const trBtn = () => (readingLang() !== 'it' || appLang() !== 'it') ? TR_BTN : '';
 
 function renderChat(el, hist) {
-  el.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? READ_BTN + md(m.text) : esc(m.text)}</div>`).join('');
+  el.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? READ_BTN + trBtn() + md(m.text) : esc(m.text)}</div>`).join('');
   el.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -411,7 +414,7 @@ function renderPractice(qs) {
   const scores = new Array(qs.length).fill(null);
   area.innerHTML = qs.map((q, i) => `
     <div class="q" data-i="${i}" id="pq${i}">
-      <button type="button" class="read-btn" data-read="pq${i}" data-lang="${lang}" aria-label="Leggi la domanda" title="Leggi la domanda e le risposte">🔊</button>
+      <button type="button" class="read-btn" data-read="pq${i}" data-lang="${lang}" aria-label="Leggi la domanda" title="Leggi la domanda e le risposte">🔊</button>${trBtn()}
       <p><b>${i + 1}.</b> ${esc(q.q)}</p>
       ${q.type === 'mc'
         ? (q.options || []).map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')
@@ -469,8 +472,8 @@ function renderWritten(exam, minutes) {
   area.innerHTML = `
     <div class="timer" id="timer"></div>
     <div class="card"><h3>${esc(exam.title)}</h3><p>${esc(exam.instructions)}</p>
-      ${exam.text ? `<div class="reading" id="examReading">${esc(exam.text)}</div><button type="button" class="btn ghost small" data-read="examReading" data-lang="${readingLang()}">🔊 Leggi il testo</button>` : ''}</div>
-    ${qs.map((q, i) => `<div class="q"><button type="button" class="read-btn" data-read data-lang="${readingLang()}" aria-label="Leggi la domanda" title="Leggi la domanda e le risposte">🔊</button><p><b>${i + 1}.</b> ${esc(q.q)}</p>
+      ${exam.text ? `<div class="reading" id="examReading">${esc(exam.text)}</div><button type="button" class="btn ghost small" data-read="examReading" data-lang="${readingLang()}">🔊 Leggi il testo</button>${readingLang() !== 'it' || appLang() !== 'it' ? '<button type="button" class="btn ghost small" data-translate="examReading">🌐 Traduci il testo</button>' : ''}` : ''}</div>
+    ${qs.map((q, i) => `<div class="q"><button type="button" class="read-btn" data-read data-lang="${readingLang()}" aria-label="Leggi la domanda" title="Leggi la domanda e le risposte">🔊</button>${trBtn()}<p><b>${i + 1}.</b> ${esc(q.q)}</p>
       ${q.type === 'mc'
         ? (q.options || []).map((o, j) => `<label class="check opt-label">${'ABCDEF'[j] || j + 1}) <input type="radio" name="w${i}" value="${j}"> ${esc(o)}</label>`).join('')
         : `<textarea id="w${i}" rows="${qs.length === 1 ? 14 : 4}"></textarea>`}
@@ -591,7 +594,7 @@ async function loadMaterials() {
     const keep = $('#material').value;
     $('#material').innerHTML = '<option value="0">— nessuno —</option>' +
       (items.length ? `<optgroup label="Il tuo materiale">${items.map(m => `<option value="${m.id}">${esc(m.subject)}: ${esc(m.title)}</option>`).join('')}</optgroup>` : '') +
-      (res.length ? `<optgroup label="Esercitazioni del docente">${res.map(x => `<option value="r${x.id}">${esc(x.subject || 'Altro')}: ${esc(x.title)}</option>`).join('')}</optgroup>` : '');
+      (res.some(x => +x.size > 0) ? `<optgroup label="Esercitazioni del docente">${res.filter(x => +x.size > 0).map(x => `<option value="r${x.id}">${esc(x.subject || 'Altro')}: ${esc(x.title)}</option>`).join('')}</optgroup>` : '');
     if ([...$('#material').options].some(o => o.value === keep)) $('#material').value = keep;
     $('#matList').innerHTML = items.length ? `<div class="card"><h3>Il tuo materiale</h3>${items.map(m => `
       <div class="list-item"><span><b>${esc(m.title)}</b><br><span class="muted small">${esc(m.subject)} · ${m.chars} caratteri</span></span>
@@ -709,10 +712,10 @@ function renderResources() {
     <div class="card"><h3>${esc(subject)}</h3>${list.map(x => `
       <div class="list-item res-item">
         <button class="res-open" type="button" data-open="${x.id}"><b>${esc(x.title)}</b><br>
-          <span class="muted small">${new Date(x.created_at.replace(' ', 'T')).toLocaleDateString('it-IT')} · ${Math.round(x.size / 1024)} KB</span></button>
+          <span class="muted small">${new Date(x.created_at.replace(' ', 'T')).toLocaleDateString('it-IT')} · ${+x.size > 0 ? Math.round(x.size / 1024) + ' KB' : '🔗 collegamento, si apre in una nuova scheda'}</span></button>
         <span class="res-actions">
           <button class="btn primary small" type="button" data-open="${x.id}">Apri</button>
-          <button class="btn ghost small" type="button" data-ask="${x.id}">Chiedi a Villa AI</button>
+          ${+x.size > 0 ? `<button class="btn ghost small" type="button" data-ask="${x.id}">Chiedi a Villa AI</button>` : ''}
           <button class="btn ghost small" type="button" data-rename="${x.id}">Rinomina</button>
           <button class="btn ghost small" type="button" data-resdel="${x.id}">Elimina</button>
         </span>
@@ -720,7 +723,11 @@ function renderResources() {
 }
 
 function openResource(id) {
-  const x = resources.find(r => r.id === id || r.id === String(id));
+  const x = resources.find(r => String(r.id) === String(id));
+  if (x && !(+x.size > 0) && x.url) {
+    window.open(x.url, '_blank', 'noopener');
+    return;
+  }
   const url = `../api/resource_view.php?id=${encodeURIComponent(id)}`;
   $('#resTitle').textContent = x ? x.title : 'Esercitazione';
   $('#resNewTab').href = url;
@@ -781,7 +788,65 @@ $('#resAdd').addEventListener('click', e => busy(e.currentTarget, async () => {
   await loadResources();
   loadMaterials();
 }));
+$('#resAddUrl').addEventListener('click', e => busy(e.currentTarget, async () => {
+  const url = $('#resUrl').value.trim();
+  if (!/^https?:\/\//i.test(url)) { toast('Incolla un link completo (https://…)'); return; }
+  $('#resMsg').textContent = 'Scaricamento in corso…';
+  try {
+    const r = await api('resources.php', { action: 'add_url', url, subject: $('#resSubject').value });
+    $('#resUrl').value = '';
+    $('#resMsg').textContent = r.kind === 'html' ? 'Esercitazione scaricata e importata.' : (r.note || 'Salvata come collegamento.');
+  } catch (err) { $('#resMsg').textContent = ''; throw err; }
+  await loadResources();
+  loadMaterials();
+}));
 resSubjects();
+
+/* ---------- Traduci ---------- */
+
+/** Lingua scelta in VillaClass (it/de/en): salvata con l'agenda dell'account. */
+function appLang() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith('villaclass:agenda:')) {
+        const l = JSON.parse(localStorage.getItem(k))?.state?.language;
+        if (['it', 'de', 'en'].includes(l)) return l;
+      }
+    }
+  } catch { /* nessuna lingua salvata */ }
+  const doc = (window.parent !== window && window.parent.document?.documentElement.lang) || '';
+  return ['de', 'en'].includes(doc) ? doc : 'it';
+}
+const LANG_NAME = { it: 'italiano', de: 'tedesco (Deutsch)', en: 'inglese (English)' };
+
+function openTranslator(text) {
+  const target = appLang();
+  $('#trTarget').textContent = '→ ' + LANG_NAME[target];
+  $('#trSource').value = (text || '').trim();
+  $('#trOut').innerHTML = '';
+  $('#trDialog').showModal();
+  if ($('#trSource').value) $('#trGo').click(); else $('#trSource').focus();
+}
+$('#trGo').addEventListener('click', e => busy(e.currentTarget, async () => {
+  const text = $('#trSource').value.trim();
+  if (!text) { toast('Scrivi o incolla il testo da tradurre'); return; }
+  $('#trOut').innerHTML = '<span class="muted">Traduzione in corso…</span>';
+  try {
+    const r = await api('ai.php', { action: 'translate', text: text.slice(0, 4000), target: appLang() });
+    $('#trOut').innerHTML = md(r.translation);
+  } catch (err) { $('#trOut').innerHTML = ''; throw err; }
+}));
+$('#trRead').addEventListener('click', () => Reader.play($('#trSource').value, readingLang() === 'it' ? 'en' : readingLang()));
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-translate], [data-translate-open]');
+  if (!b) return;
+  // Testo selezionato con il mouse? Ha la precedenza.
+  const sel = String(window.getSelection() || '').trim();
+  if (b.hasAttribute('data-translate-open')) { openTranslator(sel); return; }
+  const box = b.dataset.translate ? document.getElementById(b.dataset.translate) : b.closest('.msg, .q');
+  openTranslator(sel || (box ? blockText(box) : ''));
+});
 
 /* ---------- Avvio ---------- */
 

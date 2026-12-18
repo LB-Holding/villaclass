@@ -197,3 +197,11 @@ body:has(.reader:not(.hidden)) { padding-bottom: 150px; }
 .res-bar { align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .res-bar b { flex: 1; }
 #resFrame { width: 100%; height: 78vh; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+
+/* Traduci */
+.tr-dialog { width: min(640px, 94vw); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.tr-dialog::backdrop { background: rgba(30, 20, 60, .35); }
+.tr-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.tr-head .muted { flex: 1; }
+.tr-dialog textarea { width: 100%; margin: 6px 0 10px; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); box-sizing: border-box; }
+.tr-out { margin-top: 12px; white-space: normal; max-height: 45vh; overflow: auto; }
