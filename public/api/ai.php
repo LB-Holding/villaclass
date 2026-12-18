@@ -203,7 +203,8 @@ switch ($in['action'] ?? '') {
             . "leggibile lascia la data vuota. La materia è il nome del corso o della materia (breve). Il titolo è il "
             . "testo del compito, breve e fedele (max 120 caratteri). Voti solo se chiaramente indicati, in decimi (0–10). "
             . "Non inventare nulla: se nell'immagine non ci sono compiti né voti restituisci liste vuote.\n"
-            . 'Formato: {"tasks":[{"title":"...","date":"AAAA-MM-GG","subject":"..."}],"grades":[{"subject":"...","grade":7.5}]}',
+            . "Per i voti indica anche la data del voto, se visibile (AAAA-MM-GG). Voti come 6½ valgono 6.5, 7- vale 6.75, 7+ vale 7.25.\n"
+            . 'Formato: {"tasks":[{"title":"...","date":"AAAA-MM-GG","subject":"..."}],"grades":[{"subject":"...","grade":7.5,"date":"AAAA-MM-GG"}]}',
             false, 2000);
         $tasks = [];
         foreach (array_slice(is_array($res['tasks'] ?? null) ? $res['tasks'] : [], 0, 100) as $t) {
@@ -218,7 +219,8 @@ switch ($in['action'] ?? '') {
             $v = is_numeric($g['grade'] ?? null) ? (float)$g['grade'] : -1;
             $subject = str($g['subject'] ?? '', 70);
             if ($subject !== '' && $v >= 0 && $v <= 10) {
-                $grades[] = ['subject' => $subject, 'grade' => $v];
+                $gdate = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($g['date'] ?? '')) ? $g['date'] : '';
+                $grades[] = ['subject' => $subject, 'grade' => $v, 'date' => $gdate];
             }
         }
         out(['tasks' => $tasks, 'grades' => $grades]);

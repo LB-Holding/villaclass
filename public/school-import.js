@@ -59,11 +59,13 @@ function readSchoolCsv(text) {
   return rows.map((row) => {
     const get = (key, fallback) => row[header ? columns[key] : fallback]?.trim() ?? "";
     // Senza intestazione: «Materia;7,5» è un voto (due colonne, la seconda è un numero 0–10)
-    const gradeRow = !header && row.length === 2 && /^\d{1,2}(?:[.,]\d{1,2})?$/.test(row[1].trim());
+    // anche «Materia;7,5;24.11.2026» (terza colonna = data del voto, serve a riconoscere i doppioni)
+    const gradeRow = !header && (row.length === 2 || (row.length === 3 && schoolDate(row[2].trim()))) && /^\d{1,2}(?:[.,]\d{1,2})?$/.test(row[1].trim());
     if (gradeRow) {
       const grade = Number(row[1].trim().replace(",", "."));
       const subject = row[0].trim();
-      return subject && grade >= 0 && grade <= 10 ? { grade, subject: subject.slice(0, 70) } : null;
+      const date = row.length === 3 ? schoolDate(row[2].trim()) : "";
+      return subject && grade >= 0 && grade <= 10 ? { grade, subject: subject.slice(0, 70), date } : null;
     }
     if (header && columns.grade >= 0 && columns.title < 0) {
       const subject = get("subject");
@@ -115,26 +117,45 @@ function readSchoolCalendar(text) {
   return items;
 }
 
+// Testo normalizzato per riconoscere lo stesso compito letto in modi un po' diversi (maiuscole, punteggiatura, troncature)
+function looseText(value) {
+  return String(value ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "").slice(0, 28);
+}
+
 function importIntoPlanner(rows, source, planner, classroomTasks) {
   let tasks = 0;
   let grades = 0;
   let skipped = 0;
-  const identity = (task) => [task.source, task.title.trim().toLowerCase(), task.date ?? ""].join("\u0000");
+  // Compito già presente = stessa scadenza e testo simile (qualunque origine: manuale, ClasseViva, Classroom, screenshot)
+  const identity = (task) => [looseText(task.title), task.date ?? ""].join("\u0000");
   const existing = new Set([...planner.tasks, ...classroomTasks].map(identity));
   const occurrences = new Map();
   const gradeIds = new Set(planner.grades.map((row) => row.importKey));
+  const usedUndated = new Set(); // voti senza data già «abbinati» in questo import
   for (const row of rows) {
     if (!row || (typeof row.grade !== "number" && !row.title)) {
       skipped++;
     } else if (typeof row.grade === "number") {
-      const label = `${source}:${row.subject.trim().toLowerCase()}:${row.grade}`;
+      const subjectKey = row.subject.trim().toLowerCase().replace(/\s+/g, " ");
+      if (row.date) {
+        // Voto con data: doppione se esiste lo stesso voto con la stessa data, oppure lo stesso voto senza data (importato prima)
+        const sameDated = planner.grades.find((item) => item.subject.trim().toLowerCase().replace(/\s+/g, " ") === subjectKey && item.value === row.grade && item.date === row.date);
+        if (sameDated) { skipped++; continue; }
+        const undated = planner.grades.find((item) => !item.date && !usedUndated.has(item.id)
+          && item.subject.trim().toLowerCase().replace(/\s+/g, " ") === subjectKey && item.value === row.grade);
+        if (undated) { undated.date = row.date; usedUndated.add(undated.id); skipped++; continue; }
+        planner.grades.push({ value: row.grade, subject: row.subject, id: createId(), date: row.date, importKey: `${subjectKey}:${row.grade}:${row.date}` });
+        grades++;
+        continue;
+      }
+      const label = `${subjectKey}:${row.grade}`;
       const count = (occurrences.get(label) ?? 0) + 1;
       occurrences.set(label, count);
-      const importKey = `${label}:${count}`;
-      if (gradeIds.has(importKey)) skipped++;
+      // stesso voto già presente (con o senza data, da qualsiasi import): conta le occorrenze
+      const present = planner.grades.filter((item) => item.subject.trim().toLowerCase().replace(/\s+/g, " ") === subjectKey && item.value === row.grade).length;
+      if (count <= present) skipped++;
       else {
-        planner.grades.push({ value: row.grade, subject: row.subject, id: createId(), importKey });
-        gradeIds.add(importKey);
+        planner.grades.push({ value: row.grade, subject: row.subject, id: createId(), importKey: `${source}:${label}:${count}` });
         grades++;
       }
     } else {
@@ -235,7 +256,7 @@ function attachSchoolImport() {
       if (!response.ok) throw new Error(result.error || "");
       const lines = [
         ...(result.tasks || []).map((task) => [task.title, task.date ? task.date.split("-").reverse().join(".") : "", task.subject].map(csvField).join(";")),
-        ...(result.grades || []).map((grade) => [grade.subject, String(grade.grade).replace(".", ",")].map(csvField).join(";")),
+        ...(result.grades || []).map((grade) => [grade.subject, String(grade.grade).replace(".", ","), grade.date ? grade.date.split("-").reverse().join(".") : ""].filter((v, i) => i < 2 || v).map(csvField).join(";")),
       ];
       if (!lines.length) { feedback.textContent = t("importShotNone"); return; }
       const text = $("#school-import-text");
