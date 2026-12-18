@@ -1,0 +1,4 @@
+# Solo XAMPP: pagina di installazione con stile proprio
+<IfModule mod_headers.c>
+  Header unset Content-Security-Policy
+</IfModule>
