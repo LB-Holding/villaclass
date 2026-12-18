@@ -1,0 +1,4 @@
+# Villa Studio: nessuna risorsa esterna; apribile in un riquadro solo da VillaClass
+<IfModule mod_headers.c>
+  Header set Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
+</IfModule>

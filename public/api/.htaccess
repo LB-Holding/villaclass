@@ -1,0 +1,5 @@
+# Blocca l'accesso diretto ai file interni
+<FilesMatch "^(config|config\.sample|bootstrap|claude)\.php$">
+    Require all denied
+</FilesMatch>
+Options -Indexes

@@ -1,0 +1,10 @@
+{
+  "name": "VillaClass",
+  "short_name": "VillaClass",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f7fb",
+  "theme_color": "#f8f7fb",
+  "icons": [{ "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

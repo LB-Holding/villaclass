@@ -1,0 +1,7 @@
+# cPanel → Git Version Control → "Deploy HEAD Commit" esegue questi passi sul server.
+# Tutta la logica è in deploy/deploy.sh (backup, copia, .htaccess, pulizia file vecchi).
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/oujnlxzw/scuola.bellanova-cosmetics.com
+    - /bin/bash deploy/deploy.sh "$DEPLOYPATH"

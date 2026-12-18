@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7fb">
+  <title>VillaClass – Agenda scolastica</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Agenda scolastica in italiano, tedesco e inglese per compiti, scadenze e voti.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css?v=scuola-1">
+  <script src="locale.js?v=scuola-1" defer></script>
+  <script src="school-config.js" defer></script>
+  <script src="school.js" defer></script>
+  <script src="villa.js?v=scuola-1" defer></script>
+  <script src="school-import.js" defer></script>
+  <script src="platform-tools.js" defer></script>
+  <script src="account.js?v=scuola-1" defer></script>
+  <script src="app.js?v=scuola-1" defer></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7c-2.8-2.3-6.2-2.5-9-1.6v12.2c3-.9 6.1-.6 9 1.6 2.9-2.2 6-2.5 9-1.6V5.4c-2.8-.9-6.2-.7-9 1.6Zm0 0v12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2.1 2.1 0 0 0 4 0"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m6 0v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-5 6-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m4-1 2-2a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(0 1) scale(.96)"/></symbol>
+    <symbol id="i-class" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8 16v-1a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M14 5l5 5M4 20l5-1L21 7l-4-4L5 15z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  </svg>
+  <header class="site-header" id="start">
+    <div class="header-inner">
+      <a class="brand" href="#start"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>VillaClass<span class="brand-dot">.</span></a>
+      <nav class="site-nav" data-aria="navigation">
+        <a href="#start" aria-current="location" data-t="overview">Panoramica</a>
+        <a href="#tasks" data-t="tasks">Compiti</a>
+        <a href="#school" data-t="connections">Collegamenti</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-aria="accountTitle" aria-label="Account VillaClass" id="open-villa-account" hidden><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg></button>
+        <select id="language" data-aria="language">
+          <option value="it">Italiano</option><option value="de">Deutsch</option><option value="en">English</option>
+        </select>
+        <button class="button button-primary" type="button" data-add><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="newTask">Nuovo compito</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="date-pill"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><time id="today-label"></time></p>
+        <h1 id="headline"><span id="greeting">La scuola</span><br><span data-t="heroLine">sotto controllo.</span></h1>
+        <p class="hero-description" data-t="heroCopy">Compiti, scadenze e voti in un’unica agenda.</p>
+        <button id="speak-today" class="button button-hero" type="button"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><span data-t="readToday">Leggi la giornata</span></button>
+      </div>
+    </section>
+
+    <div id="opening-notice" class="opening-notice" hidden>
+      <span class="tile-icon purple"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span>
+      <p><strong data-t="checkTime">Controllo scolastico</strong><br><span data-t="checkText">Controlla se ci sono novità in ClasseViva e Google Classroom.</span></p>
+      <a href="#school" data-t="connections">Collegamenti</a>
+      <button class="icon-button" id="dismiss-opening" type="button" data-aria="dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+
+    <section class="stats" data-aria="overview">
+      <button type="button" class="stat-card" data-view="open">
+        <span class="tile-icon purple"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>
+        <span class="stat-text"><span class="stat-number" id="count-open">0</span><span class="stat-label" data-t="openTasks">Compiti aperti</span></span>
+      </button>
+      <button type="button" class="stat-card" data-view="soon">
+        <span class="tile-icon peach"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+        <span class="stat-text"><span class="stat-number" id="count-soon">0</span><span class="stat-label" data-t="nextDays">In scadenza</span></span>
+      </button>
+      <button type="button" class="stat-card" id="open-grades">
+        <span class="tile-icon mint"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
+        <span class="stat-text"><span class="stat-number" id="grade-average">–</span><span class="stat-label" data-t="gradeAverage">Media dei voti</span></span>
+      </button>
+    </section>
+
+    <div class="columns">
+      <div class="main-column">
+        <section class="workshop" aria-labelledby="study-heading">
+          <div class="workshop-main">
+            <span class="workshop-mascot"><img src="assets/villa-owl.webp" width="64" height="64" alt=""></span>
+            <div><h2 id="study-heading">Villa Studio</h2><p data-t="studioEsameDescription">Lezioni, esercizi, simulazioni d’esame e progressi.</p></div>
+          </div>
+          <div class="workshop-actions">
+            <a class="button button-primary" id="open-studio-esame" href="studio/" target="_blank" rel="noopener noreferrer" data-t="studioEsameOpen">Apri Villa Studio</a>
+            <button type="button" class="button button-secondary" id="open-study" data-t="studyOpen">Appunti e foto</button>
+          </div>
+        </section>
+        <section id="agenda" class="school-apps agenda" aria-labelledby="agenda-title">
+          <div class="card-title"><span class="tile-icon peach"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><h2 id="agenda-title" data-t="thisWeek">I prossimi 7 giorni</h2></div>
+          <div id="agenda-list"></div>
+        </section>
+
+        <section id="tasks" aria-labelledby="tasks-heading">
+          <div class="section-header">
+            <h2 id="tasks-heading" tabindex="-1" data-t="myTasks">I miei compiti</h2>
+            <div class="filters" data-aria="filterTasks">
+              <button type="button" data-filter="all" aria-pressed="true" data-t="all">Tutti</button>
+              <button type="button" data-filter="open" aria-pressed="false" data-t="open">Aperti</button>
+              <button type="button" data-filter="soon" aria-pressed="false" data-t="nextDays">In scadenza</button>
+              <button type="button" data-filter="done" aria-pressed="false" data-t="done">Fatti</button>
+            </div>
+          </div>
+          <div class="task-panel">
+            <ul id="task-list" class="task-list"></ul>
+            <button type="button" class="add-row" data-add><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="addTask">Aggiungi un compito</span></button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section id="school" class="school-apps" aria-labelledby="apps-heading">
+          <div class="card-title"><span class="tile-icon purple"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></span><h2 id="apps-heading" data-t="schoolApps">App scolastiche</h2></div>
+          <button type="button" class="app-link provider-button" data-school="google">
+            <span class="app-icon classroom"><svg class="icon" aria-hidden="true"><use href="#i-class"/></svg></span><span>Google Classroom &amp; Gmail<small id="google-label" data-t="googleDetail">Compiti ed email dei docenti</small></span>
+          </button>
+          <button type="button" class="app-link provider-button" data-school="classe">
+            <span class="app-icon classe"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><span>ClasseViva<small data-t="classeDetail">Registro, compiti e voti</small></span>
+          </button>
+          <button type="button" class="mini-action" id="show-connections" data-t="manageConnections">Gestisci i collegamenti</button>
+        </section>
+
+        <section id="teacher-card" class="school-apps" hidden aria-labelledby="teacher-title">
+          <h2 id="teacher-title" data-t="teacherMail">Email dei docenti</h2>
+          <ul id="teacher-list" class="plain-list"></ul>
+        </section>
+
+        <section class="reminders" id="reminders" aria-labelledby="reminders-heading">
+          <div class="card-title">
+            <span class="tile-icon purple"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span>
+            <h2 id="reminders-heading" data-t="reminders">Promemoria</h2>
+          </div>
+          <p class="reminder-copy" data-t="reminderCopy">Imposta un orario per i tuoi compiti o esportali nel calendario del telefono.</p>
+          <div class="opening-toggle"><label for="opening-reminder" data-t="onOpen">Ricordamelo all’apertura</label><input id="opening-reminder" type="checkbox" role="switch" checked></div>
+          <div id="due-notices" class="due-notices" hidden><p data-t="dueNow">Promemoria da vedere</p><ul id="due-list"></ul></div>
+          <button class="reminder-help" id="open-alarm" type="button"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-t="phoneAlarm">Sveglia sul telefono</span></button>
+          <button class="reminder-help" id="show-reminder-help" type="button"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-t="setReminders">Promemoria e iPhone</span></button>
+        </section>
+      </aside>
+    </div>
+    <footer><span data-t="localOnly">Compiti, voti e impostazioni sono salvati nel tuo account e li ritrovi su ogni dispositivo.</span></footer>
+  </main>
+
+  <dialog id="account-dialog" aria-labelledby="account-heading">
+    <div class="dialog-header">
+      <h2 id="account-heading" data-t="accountTitle">Account VillaClass</h2>
+      <button type="button" class="icon-button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p id="account-summary" hidden></p>
+    <form id="account-form">
+      <p class="muted" data-t="accountLoginCopy">Accedi con il nome utente e il PIN che ti ha dato il genitore. Lo stesso accesso vale per Villa Studio.</p>
+      <label for="account-name" data-t="accountName">Nome utente</label>
+      <input id="account-name" name="username" required maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+      <label for="account-pin" data-t="accountPin">PIN</label>
+      <input id="account-pin" name="password" type="password" required inputmode="numeric" maxlength="50" autocomplete="current-password">
+      <div class="dialog-actions">
+        <button type="submit" class="button button-primary" id="account-submit" data-t="accountLogin">Accedi</button>
+      </div>
+    </form>
+    <p id="account-status" role="status"></p>
+    <div class="dialog-actions"><button type="button" class="button button-secondary" id="account-sign-out" data-t="accountSignOut" hidden>Esci</button></div>
+  </dialog>
+
+  <dialog id="connections-dialog" aria-labelledby="connections-title">
+    <div class="dialog-header"><h2 id="connections-title" data-t="wantToConnect">Vuoi collegare le app scolastiche?</h2><button type="button" class="icon-button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p data-t="optionalConnections">I collegamenti sono facoltativi. Ogni servizio gestisce il proprio accesso.</p>
+    <section class="connection-option" id="google-option">
+      <h3>Google Classroom &amp; Gmail</h3>
+      <p data-t="googleIntro">Usa il tuo account scolastico per leggere i compiti e, se vuoi, le email dei docenti che indichi.</p>
+      <p id="google-setup" class="connection-status" data-t="googleSetup">Il collegamento diretto richiede l’autorizzazione Google della scuola e la configurazione OAuth del sito.</p>
+      <div class="connection-actions">
+        <button id="connect-classroom" class="button button-primary" type="button" data-t="connectGoogle" hidden>Accedi con Google</button>
+        <button class="button button-secondary" type="button" data-import="classroom" data-t="importSchool">Importa nel piano</button>
+        <a class="button button-secondary" href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer" data-t="openClassroom">Apri Classroom</a>
+        <a class="button button-secondary" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" data-t="openGmail">Apri Gmail</a>
+      </div>
+      <form id="teacher-form" hidden>
+        <label for="teacher-senders" data-t="teacherSenders">Indirizzi dei docenti (uno per riga)</label>
+        <textarea id="teacher-senders" rows="2" required maxlength="1000"></textarea>
+        <button class="button button-secondary" type="submit" data-t="connectGmail">Connetti Gmail</button>
+      </form>
+      <button type="button" class="mini-action" id="disconnect-google" data-t="disconnect" hidden>Scollega Google da questa scheda</button>
+      <p id="google-status" role="status"></p>
+    </section>
+
+    <section class="connection-option" id="classe-option">
+      <h3>ClasseViva</h3>
+      <p data-t="classeIntro">Accedi al registro su Spaggiari. Per leggere automaticamente compiti e voti, VillaClass ha bisogno di un accesso ufficiale ai dati della scuola.</p>
+      <div class="connection-actions">
+        <button class="button button-primary" type="button" data-import="classe" data-t="importSchool">Importa nel piano</button>
+        <a class="button button-secondary" href="https://web.spaggiari.eu/home/app/default/login.php" target="_blank" rel="noopener noreferrer" data-t="openClasse">Accedi su ClasseViva</a>
+        <button type="button" class="button button-secondary" id="grades-from-connections" data-t="addGrades">Inserisci voti</button>
+      </div>
+    </section>
+    <div class="dialog-actions"><button type="button" class="button button-primary" data-close data-t="goToPlanner">Vai all’agenda</button></div>
+  </dialog>
+
+  <dialog id="school-import" aria-labelledby="school-import-title">
+    <div class="dialog-header"><h2 id="school-import-title" data-t="importSchool">Importa nel piano</h2><button class="icon-button" type="button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p data-t="importHelp">Carica un calendario ICS o un CSV con le colonne compito;scadenza;materia oppure materia;voto. Puoi anche incollare le righe qui sotto.</p>
+    <form id="school-import-form">
+      <label for="school-import-file" data-t="importFile">File ICS o CSV</label><input id="school-import-file" type="file" accept=".ics,.csv,text/calendar,text/csv">
+      <label for="school-import-text" data-t="importPaste">Oppure incolla i dati</label><textarea id="school-import-text" rows="4" maxlength="200000"></textarea>
+      <p id="school-import-result" role="status"></p>
+      <div class="dialog-actions"><button type="submit" class="button button-primary" data-t="importSchool">Importa nel piano</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="task-dialog" aria-labelledby="task-dialog-title">
+    <form id="task-form">
+      <div class="dialog-header"><h2 id="task-dialog-title"></h2><button type="button" class="icon-button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <label for="task-title" data-t="taskTitle">Compito</label>
+      <input id="task-title" name="title" type="text" required maxlength="120" data-placeholder="taskExample" autofocus>
+      <div class="form-grid">
+        <div><label for="task-subject" data-t="subject">Materia</label><input id="task-subject" name="subject" maxlength="70"></div>
+        <div><label for="task-source" data-t="source">Origine</label><select id="task-source" name="source"><option value="manual" data-t="manual">Inserimento manuale</option><option value="classe">ClasseViva</option><option value="classroom">Google Classroom</option><option value="gmail">Gmail</option></select></div>
+        <div><label for="task-date" data-t="dueDate">Scadenza</label><input id="task-date" name="date" type="date" max="9999-12-30"></div>
+        <div><label for="task-reminder" data-t="remindAt">Ricordamelo il</label><input id="task-reminder" name="reminder" type="datetime-local"></div>
+      </div>
+      <label for="task-note" data-t="notes">Note</label><textarea id="task-note" name="note" maxlength="500" rows="2"></textarea>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" data-close data-t="cancel">Annulla</button><button type="submit" class="button button-primary" data-t="save">Salva</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="grade-dialog" aria-labelledby="grade-title">
+    <div class="dialog-header"><h2 id="grade-title" data-t="gradeAverage">Media dei voti</h2><button type="button" class="icon-button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p data-t="gradeCopy">La media aritmetica usa i voti su 10 che inserisci qui.</p>
+    <ul class="plain-list" id="grade-list"></ul>
+    <form id="grade-form">
+      <div class="form-grid">
+        <div><label for="grade-subject" data-t="subject">Materia</label><input id="grade-subject" name="subject" required maxlength="70"></div>
+        <div><label for="grade-value" data-t="grade">Voto (0–10)</label><input id="grade-value" name="value" required inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="5"></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="button button-primary" data-t="saveGrade">Aggiungi voto</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="reminder-dialog" aria-labelledby="reminder-dialog-title">
+    <div class="dialog-header"><h2 id="reminder-dialog-title"></h2><button type="button" class="icon-button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <section id="reminder-instructions">
+      <h3 data-t="chromebook">Su Chromebook</h3>
+      <p data-t="chromebookHelp">Il controllo scolastico appare nei giorni feriali quando apri VillaClass. Se la scuola lo consente, aggiungi il sito nelle impostazioni di avvio di Chrome.</p>
+      <h3>ChatGPT</h3>
+      <p data-t="chatgptHelp">Per un singolo compito copia la richiesta da «Promemoria ChatGPT» nel menu del compito. Inviala a ChatGPT e attiva le notifiche push sul telefono.</p>
+      <h3 data-t="iphoneAlarm">Con la sveglia dell’iPhone</h3>
+      <p data-t="iphoneHelp">Importa i compiti in un calendario visibile su iPhone. In Comandi Rapidi crea un’automazione «Sveglia → Viene fermata», scegli «Esegui immediatamente», cerca gli eventi di oggi e passa i titoli a «Leggi testo».</p>
+      <button type="button" class="button button-secondary" id="export-calendar"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-t="exportCalendar">Scarica calendario</span></button>
+    </section>
+    <section id="prompt-section" hidden>
+      <p data-t="pastePrompt">Invia questo testo a ChatGPT per creare il promemoria.</p>
+      <label for="reminder-prompt" data-t="promptLabel">Richiesta per ChatGPT</label><textarea id="reminder-prompt" rows="4" readonly></textarea>
+      <div class="dialog-actions"><button type="button" id="copy-prompt" class="button button-secondary" data-t="copy">Copia testo</button><a class="button button-primary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-t="openChatgpt">Apri ChatGPT</a></div>
+    </section>
+  </dialog>
+  <dialog id="studio-esame-dialog" aria-labelledby="studio-esame-title">
+    <div class="dialog-header">
+      <h2 id="studio-esame-title">Villa Studio</h2>
+      <a class="button button-secondary" href="studio/" target="_blank" rel="noopener noreferrer" data-t="studioEsameNewTab">Apri in una nuova scheda</a>
+      <button class="icon-button" type="button" data-close data-aria="close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <iframe id="studio-esame-frame" title="Villa Studio" allow="microphone"></iframe>
+  </dialog>
+
+  <dialog id="study-dialog" aria-labelledby="study-title">
+    <div class="dialog-header"><h2 id="study-title" data-t="studyTitle">Villa Studio</h2><button class="icon-button" type="button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p data-t="studyPhotoHelp">Aggiungi appunti o foto. Villa Studio li elabora direttamente sul tuo dispositivo.</p>
+    <form id="study-form">
+      <label for="study-task" data-t="studyExam">Verifica o compito dall’agenda</label><select id="study-task"></select>
+      <div class="form-grid">
+        <div><label for="study-topic" data-t="studyTopic">Argomento</label><input id="study-topic" maxlength="120"></div>
+        <div><label for="study-mode" data-t="studyMode">Come vuoi studiare?</label>
+          <select id="study-mode"><option value="scheme" data-t="studySchemes">Schema</option><option value="cards" data-t="studyCards">Flashcard</option><option value="quiz" data-t="studyQuiz">Quiz guidato</option><option value="tutor" data-t="studyTutor">Ripasso insieme</option></select>
+        </div>
+      </div>
+      <label for="study-notes" data-t="villaNotes">Appunti o testo del libro</label>
+      <textarea id="study-notes" rows="4" maxlength="16000"></textarea>
+      <label for="study-images" data-t="villaImages">Foto delle pagine (fino a 4)</label>
+      <input id="study-images" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+      <div id="study-photo-options" hidden>
+        <label for="study-photo-language" data-t="villaBookLanguage">Lingua del libro</label>
+        <select id="study-photo-language">
+          <option value="ita" lang="it">Italiano</option>
+          <option value="deu" lang="de">Deutsch</option>
+          <option value="eng" lang="en">English</option>
+        </select>
+      </div>
+      <p id="villa-status" role="status"></p>
+      <div class="dialog-actions"><button type="submit" class="button button-primary" id="villa-run" data-t="villaRun">Studia con Villa Studio</button></div>
+    </form>
+    <details id="villa-transcription" hidden>
+      <summary data-t="villaTranscription">Testo riconosciuto</summary>
+      <div id="villa-pages"></div>
+    </details>
+    <section id="study-result" hidden>
+      <h3 data-t="villaResult">Materiale di studio</h3>
+      <div id="villa-output"></div>
+      <form id="villa-answer-form" hidden>
+        <label for="villa-answer" data-t="villaAnswer">La tua risposta</label>
+        <input id="villa-answer" maxlength="120" required>
+        <button type="submit" class="button button-secondary" data-t="villaCheck">Controlla</button>
+      </form>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" id="villa-next" data-t="villaNext" hidden>Avanti</button></div>
+    </section>
+  </dialog>
+
+  <dialog id="alarm-dialog" aria-labelledby="alarm-title">
+    <div class="dialog-header"><h2 id="alarm-title" data-t="phoneAlarm">Sveglia sul telefono</h2><button class="icon-button" type="button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p data-t="alarmExplain">Usa il comando con l’assistente del tuo telefono oppure importa un avviso nel calendario.</p>
+    <form id="alarm-form">
+      <div class="form-grid">
+        <div><label for="alarm-device" data-t="alarmDevice">Telefono</label><select id="alarm-device"><option value="ios">iPhone (iOS)</option><option value="android">Android</option></select></div>
+        <div><label for="alarm-time" data-t="alarmTime">Ora</label><input id="alarm-time" type="time" value="07:00" required></div>
+        <div><label for="alarm-date" data-t="alarmDate">Giorno</label><input id="alarm-date" type="date" max="9999-12-30" required></div>
+        <div><label for="alarm-repeat" data-t="alarmRepeat">Ripeti</label><select id="alarm-repeat"><option value="once" data-t="alarmOnce">Una volta</option><option value="weekdays" data-t="alarmWeekdays">Da lunedì a venerdì</option><option value="daily" data-t="alarmDaily">Ogni giorno</option></select></div>
+      </div>
+      <div class="dialog-actions"><button class="button button-primary" type="submit" data-t="alarmPrepare">Prepara sveglia</button></div>
+    </form>
+    <section id="alarm-result" hidden>
+      <p id="alarm-instructions"></p>
+      <label for="alarm-command" data-t="alarmCommand">Comando per l’assistente</label><textarea id="alarm-command" rows="2" readonly></textarea>
+      <div class="dialog-actions"><button type="button" id="alarm-copy" class="button button-secondary" data-t="copy">Copia testo</button><button type="button" id="alarm-export" class="button button-secondary" data-t="alarmFile">Scarica avviso calendario</button></div>
+    </section>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

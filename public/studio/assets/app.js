@@ -1,0 +1,489 @@
+/**
+ * Villa Studio – frontend (vanilla JS, nessuna dipendenza).
+ * Moduli: Impara (chat), Esercitati, Esame scritto, Esame orale (voce), Materiale, Progressi.
+ * La chat con Villa AI è in assets/chat.js. Backend comune in ../api/ (accesso unico con VillaClass).
+ */
+'use strict';
+
+// Dentro il riquadro di VillaClass il titolo c'è già: nasconde l'intestazione doppia
+if (window.self !== window.top) document.documentElement.classList.add('embedded');
+
+const SUBJECTS = ['Italiano', 'Storia', 'Geografia', 'Matematica', 'Scienze', 'Inglese',
+  'Seconda lingua', 'Tecnologia', 'Arte e immagine', 'Musica', 'Educazione civica', 'Colloquio multidisciplinare'];
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- Utility ---------- */
+
+async function api(file, body) {
+  const res = await fetch('../api/' + file, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify(body),
+  });
+  let data = {};
+  try { data = await res.json(); } catch { /* risposta non JSON */ }
+  if (res.status === 401) {
+    // Accesso unico: senza sessione si torna alla pagina di accesso di VillaClass
+    (window.top || window).location.href = new URL('../', location.href).href;
+    throw new Error('Accedi di nuovo');
+  }
+  if (!res.ok) throw new Error(data.error || 'Errore ' + res.status);
+  return data;
+}
+
+const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+/** Escape HTML senza toccare il contenuto (per il codice). */
+function escRaw(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ESC_MAP[c]);
+}
+/** Escape HTML per il testo normale (con conversione di eventuale LaTeX). */
+function esc(s) {
+  return escRaw(plainMath(s));
+}
+
+/** Rete di sicurezza: converte eventuale LaTeX residuo in testo leggibile. */
+function plainMath(t) {
+  let s = String(t ?? '');
+  for (let i = 0; i < 5; i++) {
+    s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (m, a, b) =>
+      (/^[\w.,]+$/.test(a) ? a : '(' + a + ')') + '/' + (/^[\w.,]+$/.test(b) ? b : '(' + b + ')'));
+    s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)');
+  }
+  const sup = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+  return s
+    .replace(/\^\{?(\d)\}?/g, (m, d) => sup[d])
+    .replace(/\\times/g, '×').replace(/\\cdot/g, '·').replace(/\\div/g, ':')
+    .replace(/\\le(q)?\b/g, '≤').replace(/\\ge(q)?\b/g, '≥').replace(/\\neq\b/g, '≠')
+    .replace(/\\pi\b/g, 'π').replace(/\\approx\b/g, '≈').replace(/\\pm\b/g, '±')
+    .replace(/\\(left|right)\b/g, '').replace(/\\[,;! ]/g, ' ').replace(/\\text\{([^{}]*)\}/g, '$1')
+    .replace(/\$\$?/g, '');
+}
+
+/** Formattazione inline: `codice`, **grassetto**, *corsivo*. */
+function mdInline(raw) {
+  const parts = raw.split('`');
+  if (parts.length % 2 === 0) return mdEmph(esc(raw)); // backtick spaiato: niente codice inline
+  return parts.map((p, i) => i % 2 ? `<code>${escRaw(p)}</code>` : mdEmph(esc(p))).join('');
+}
+function mdEmph(h) {
+  return h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)\*(\S.+?)\*/g, '$1<i>$2</i>');
+}
+
+/** Markdown minimale e sicuro: titoli, elenchi puntati/numerati, blocchi di codice, codice inline. */
+function md(text) {
+  const lines = String(text ?? '').split('\n');
+  let html = '', list = '', code = null;
+  const closeList = () => { if (list) { html += `</${list}>`; list = ''; } };
+  for (const raw of lines) {
+    if (/^\s*```/.test(raw)) {
+      if (code) { html += `<pre class="code">${escRaw(code.join('\n'))}</pre>`; code = null; }
+      else { closeList(); code = []; }
+      continue;
+    }
+    if (code) { code.push(raw); continue; }
+    const ul = raw.match(/^\s*[-•*]\s+(.*)/), ol = raw.match(/^\s*\d+[.)]\s+(.*)/);
+    if (ul || ol) {
+      const t = ul ? 'ul' : 'ol';
+      if (list !== t) { closeList(); html += `<${t}>`; list = t; }
+      html += `<li>${mdInline((ul || ol)[1])}</li>`;
+      continue;
+    }
+    closeList();
+    const h = raw.match(/^#{1,4}\s+(.*)/);
+    if (h) html += `<p><b>${mdInline(h[1])}</b></p>`;
+    else if (raw.trim()) html += `<p>${mdInline(raw)}</p>`;
+  }
+  if (code) html += `<pre class="code">${escRaw(code.join('\n'))}</pre>`;
+  closeList();
+  return html;
+}
+
+function toast(msg, ms = 3500) {
+  const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), ms);
+}
+
+async function busy(btn, fn) {
+  const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try { return await fn(); } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.innerHTML = label; }
+}
+
+const ctx = () => ({
+  subject: $('#subject').value,
+  topic: $('#topic').value.trim(),
+  material_id: +$('#material').value || 0,
+});
+
+function gradeHtml(g) {
+  const n = Number(g) || 0;
+  return `<div class="grade ${n >= 6 ? 'good' : 'bad'}">${n.toLocaleString('it-IT')}/10</div>`;
+}
+
+function listHtml(title, arr) {
+  return Array.isArray(arr) && arr.length ? `<p><b>${title}</b></p><ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+}
+
+/* ---------- Voce: riconoscimento (Web Speech API) e sintesi ---------- */
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+/** Avvia la dettatura; onText(testo finale, testo provvisorio). Restituisce una funzione stop. */
+function listen(onText, onEnd) {
+  if (!SR) { toast('Dettatura non supportata da questo browser: usa Chrome o Safari, oppure scrivi.'); onEnd?.(); return () => {}; }
+  const rec = new SR();
+  rec.lang = 'it-IT'; rec.interimResults = true; rec.continuous = true;
+  let finalText = '';
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) finalText += r[0].transcript + ' '; else interim += r[0].transcript;
+    }
+    onText(finalText.trim(), interim);
+  };
+  rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Microfono: ' + e.error); };
+  rec.onend = () => onEnd?.();
+  rec.start();
+  return () => rec.stop();
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'it-IT';
+  const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('it'));
+  if (v) u.voice = v;
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
+/** Pulsanti 🎤 generici collegati a un input (data-mic="idInput"). */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mic]');
+  if (!b) return;
+  const input = document.getElementById(b.dataset.mic);
+  if (b._stop) { b._stop(); return; }
+  const base = input.value ? input.value + ' ' : '';
+  b.classList.add('rec');
+  b._stop = listen((fin, interim) => { input.value = base + fin + (interim ? ' ' + interim : ''); },
+    () => { b.classList.remove('rec'); b._stop = null; });
+});
+
+/* ---------- Tabs e contesto ---------- */
+
+$('#subject').innerHTML = SUBJECTS.map(s => `<option>${s}</option>`).join('');
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]');
+  if (!b) return;
+  $$('#tabs button').forEach(x => x.classList.toggle('active', x === b));
+  $$('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + b.dataset.tab));
+  $('#contextBar').classList.toggle('hidden', b.dataset.tab === 'progressi');
+  if (b.dataset.tab === 'progressi') loadProgress();
+});
+
+/* ---------- IMPARA ---------- */
+
+let learnHistory = [];
+
+function renderChat(el, hist) {
+  el.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? md(m.text) : esc(m.text)}</div>`).join('');
+  el.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('#learnForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const btn = e.submitter || $('#learnForm button[type=submit]');
+  const q = $('#learnInput').value.trim();
+  if (!q && !$('#topic').value.trim() && !+$('#material').value) { toast('Scrivi un argomento o una domanda'); return; }
+  learnHistory.push({ role: 'user', text: q || `Spiegami: ${$('#topic').value.trim() || 'il materiale selezionato'}` });
+  renderChat($('#learnChat'), learnHistory);
+  $('#learnInput').value = '';
+  busy(btn, async () => {
+    try {
+      const r = await api('ai.php', { action: 'learn', ...ctx(), history: learnHistory });
+      learnHistory.push({ role: 'assistant', text: r.reply });
+    } catch (err) { learnHistory.pop(); throw err; } finally { renderChat($('#learnChat'), learnHistory); }
+  });
+});
+
+$('#learnReset').addEventListener('click', () => { learnHistory = []; $('#learnChat').innerHTML = ''; });
+
+/* ---------- ESERCITATI ---------- */
+
+$('#pracStart').addEventListener('click', e => busy(e.currentTarget, async () => {
+  if (!ctx().topic && !ctx().material_id) { toast('Indica un argomento o scegli un materiale'); return; }
+  const r = await api('ai.php', { action: 'practice_generate', ...ctx(), count: +$('#pracCount').value });
+  renderPractice(r.questions || []);
+}));
+
+function renderPractice(qs) {
+  const area = $('#pracArea');
+  const scores = new Array(qs.length).fill(null);
+  area.innerHTML = qs.map((q, i) => `
+    <div class="q" data-i="${i}">
+      <p><b>${i + 1}.</b> ${esc(q.q)}</p>
+      ${q.type === 'mc'
+        ? (q.options || []).map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')
+        : `<textarea rows="3" placeholder="Scrivi o detta la risposta" id="pa${i}"></textarea>
+           <div class="row"><button class="btn mic" data-mic="pa${i}">🎤</button><button class="btn primary chk">Controlla</button></div>`}
+      <div class="fb hidden"></div>
+    </div>`).join('') + '<div id="pracSummary"></div>';
+
+  const done = () => {
+    if (scores.some(s => s === null)) return;
+    const grade = Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 2) / 2;
+    $('#pracSummary').innerHTML = `<div class="card">${gradeHtml(grade)}<p class="muted" style="text-align:center">Risultato della serie</p></div>`;
+    api('ai.php', { action: 'practice_save', ...ctx(), grade, n: qs.length }).catch(() => {});
+  };
+
+  $$('.q', area).forEach(box => {
+    const i = +box.dataset.i, q = qs[i], fb = $('.fb', box);
+    $$('.opt', box).forEach(btn => btn.addEventListener('click', () => {
+      if (scores[i] !== null) return;
+      const j = +btn.dataset.j, ok = j === +q.answer;
+      btn.classList.add(ok ? 'ok' : 'ko');
+      $$('.opt', box)[+q.answer]?.classList.add('ok');
+      fb.innerHTML = (ok ? '✅ Giusto! ' : '❌ Non proprio. ') + esc(q.explain || '');
+      fb.classList.remove('hidden');
+      scores[i] = ok ? 10 : 3; done();
+    }));
+    $('.chk', box)?.addEventListener('click', ev => busy(ev.currentTarget, async () => {
+      const ans = $('textarea', box).value.trim();
+      if (!ans) { toast('Scrivi prima una risposta'); return; }
+      const r = await api('ai.php', { action: 'practice_check', subject: ctx().subject, q: q.q, model_answer: q.model_answer, student_answer: ans });
+      fb.innerHTML = `<b>${r.correct ? '✅' : '📝'} ${esc(r.score)}/10</b> – ${esc(r.feedback)}<br><span class="muted small">Risposta di riferimento: ${esc(q.model_answer)}</span>`;
+      fb.classList.remove('hidden');
+      scores[i] = Number(r.score) || 0; done();
+    }));
+  });
+}
+
+/* ---------- ESAME SCRITTO ---------- */
+
+$('#wKind').addEventListener('change', () => $('#wLangWrap').classList.toggle('hidden', $('#wKind').value !== 'lingue'));
+
+let timerId = null;
+
+$('#wStart').addEventListener('click', e => busy(e.currentTarget, async () => {
+  const kind = $('#wKind').value;
+  if (kind === 'misto' && !ctx().topic && !ctx().material_id) { toast('Per la verifica indica un argomento o un materiale'); return; }
+  const exam = await api('ai.php', { action: 'written_generate', ...ctx(), kind, language: $('#wLang').value });
+  renderWritten(exam, +$('#wMinutes').value);
+}));
+
+function renderWritten(exam, minutes) {
+  $('#examChooser').classList.add('hidden');
+  const qs = exam.questions || [];
+  const area = $('#examArea');
+  area.innerHTML = `
+    <div class="timer" id="timer"></div>
+    <div class="card"><h3>${esc(exam.title)}</h3><p>${esc(exam.instructions)}</p>
+      ${exam.text ? `<div class="reading">${esc(exam.text)}</div>` : ''}</div>
+    ${qs.map((q, i) => `<div class="q"><p><b>${i + 1}.</b> ${esc(q.q)}</p>
+      ${q.type === 'mc'
+        ? (q.options || []).map((o, j) => `<label class="check"><input type="radio" name="w${i}" value="${j}"> ${esc(o)}</label>`).join('')
+        : `<textarea id="w${i}" rows="${qs.length === 1 ? 14 : 4}"></textarea>`}
+    </div>`).join('')}
+    <div class="row"><button class="btn primary" id="wSubmit">Consegna</button>
+    <button class="btn ghost" id="wCancel">Annulla</button></div>`;
+
+  const end = Date.now() + minutes * 60000;
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    $('#timer').textContent = `⏱️ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (s === 0) { clearInterval(timerId); toast('Tempo scaduto: consegna automatica'); $('#wSubmit').click(); }
+  }, 1000);
+
+  $('#wCancel').addEventListener('click', resetExam);
+  $('#wSubmit').addEventListener('click', ev => busy(ev.currentTarget, async () => {
+    clearInterval(timerId);
+    const answers = qs.map((q, i) => q.type === 'mc'
+      ? { q: i + 1, scelta: $(`input[name=w${i}]:checked`)?.value ?? null }
+      : { q: i + 1, testo: $(`#w${i}`).value.trim() });
+    const r = await api('ai.php', { action: 'written_grade', subject: ctx().subject, exam, answers });
+    area.innerHTML = `<div class="card">${gradeHtml(r.grade)}
+      <p>${esc(r.comment)}</p>${listHtml('Punti di forza', r.strengths)}${listHtml('Da migliorare', r.improve)}</div>
+      ${(r.per_question || []).map((p, i) => `<div class="q"><p><b>${i + 1}.</b> ${esc(qs[i]?.q)}</p>
+        <div class="fb"><b>${esc(p.score)}/10</b> – ${esc(p.feedback)}</div></div>`).join('')}
+      <button class="btn primary" id="wAgain">Nuova simulazione</button>`;
+    $('#wAgain').addEventListener('click', resetExam);
+  }));
+}
+
+function resetExam() {
+  clearInterval(timerId);
+  if (oral.stop) oral.stop();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('#examArea').innerHTML = '';
+  $('#examChooser').classList.remove('hidden');
+}
+
+/* ---------- ESAME ORALE ---------- */
+
+const oral = { history: [], stop: null, path: '' };
+
+$('#oStart').addEventListener('click', e => busy(e.currentTarget, async () => {
+  oral.history = []; oral.path = $('#oPath').value.trim();
+  $('#examChooser').classList.add('hidden');
+  $('#examArea').innerHTML = `
+    <div class="card oral-live">
+      <h3>🗣️ Colloquio orale</h3>
+      <div class="chat" id="oralChat"></div>
+      <p class="muted small" id="oralHint">Premi il microfono, rispondi, poi premi di nuovo per fermare.</p>
+      <button class="btn primary bigmic" id="oralMic">🎤</button>
+      <textarea id="oralText" rows="3" placeholder="La tua risposta (puoi correggerla prima di inviare)"></textarea>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="oralSend">Invia risposta</button>
+        <button class="btn ghost" id="oralEnd">Termina e valuta</button>
+        <button class="btn ghost" id="oralCancel">Annulla</button>
+      </div>
+    </div>`;
+  $('#oralMic').addEventListener('click', toggleOralMic);
+  $('#oralSend').addEventListener('click', ev => busy(ev.currentTarget, sendOral));
+  $('#oralEnd').addEventListener('click', ev => busy(ev.currentTarget, gradeOral));
+  $('#oralCancel').addEventListener('click', resetExam);
+  await oralTurn();
+}));
+
+function toggleOralMic() {
+  const btn = $('#oralMic');
+  if (oral.stop) { oral.stop(); return; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const ta = $('#oralText'), base = ta.value ? ta.value + ' ' : '';
+  btn.classList.add('rec');
+  oral.stop = listen((fin, interim) => { ta.value = base + fin + (interim ? ' ' + interim : ''); },
+    () => { btn.classList.remove('rec'); oral.stop = null; });
+}
+
+async function oralTurn() {
+  const r = await api('ai.php', { action: 'oral_turn', ...ctx(), path: oral.path, history: oral.history });
+  oral.history.push({ role: 'assistant', text: r.reply });
+  renderChat($('#oralChat'), oral.history);
+  if ($('#oVoice').checked) speak(r.reply);
+  if (r.done) { $('#oralHint').textContent = 'Il colloquio è concluso: premi "Termina e valuta".'; }
+}
+
+async function sendOral() {
+  if (oral.stop) oral.stop();
+  const t = $('#oralText').value.trim();
+  if (!t) { toast('Rispondi prima a voce o per iscritto'); return; }
+  oral.history.push({ role: 'user', text: t });
+  $('#oralText').value = '';
+  renderChat($('#oralChat'), oral.history);
+  try { await oralTurn(); } catch (e) { oral.history.pop(); $('#oralText').value = t; renderChat($('#oralChat'), oral.history); throw e; }
+}
+
+async function gradeOral() {
+  if (oral.stop) oral.stop();
+  if (oral.history.filter(m => m.role === 'user').length < 2) { toast('Rispondi ad almeno due domande prima della valutazione'); return; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const r = await api('ai.php', { action: 'oral_grade', subject: ctx().subject, history: oral.history });
+  const c = r.criteria || {};
+  $('#examArea').innerHTML = `<div class="card">${gradeHtml(r.grade)}
+    <p>${esc(r.comment)}</p>
+    <ul>${Object.entries(c).map(([k, v]) => `<li>${esc(k)}: <b>${esc(v)}/10</b></li>`).join('')}</ul>
+    ${listHtml('Punti di forza', r.strengths)}${listHtml('Da migliorare', r.improve)}
+    <button class="btn primary" id="oAgain">Nuova simulazione</button></div>`;
+  $('#oAgain').addEventListener('click', resetExam);
+  if ($('#oVoice').checked) speak(`Voto ${r.grade}. ${r.comment || ''}`);
+}
+
+/* ---------- MATERIALE ---------- */
+
+async function loadMaterials() {
+  try {
+    const r = await api('materials.php', { action: 'list' });
+    const items = r.items || [];
+    $('#material').innerHTML = '<option value="0">— nessuno —</option>' +
+      items.map(m => `<option value="${m.id}">${esc(m.subject)}: ${esc(m.title)}</option>`).join('');
+    $('#matList').innerHTML = items.length ? `<div class="card"><h3>Il tuo materiale</h3>${items.map(m => `
+      <div class="list-item"><span><b>${esc(m.title)}</b><br><span class="muted small">${esc(m.subject)} · ${m.chars} caratteri</span></span>
+      <button class="btn ghost small" data-del="${m.id}">Elimina</button></div>`).join('')}</div>` : '';
+  } catch (e) { toast(e.message); }
+}
+
+$('#matList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]');
+  if (!b || !confirm('Eliminare questo materiale?')) return;
+  await api('materials.php', { action: 'delete', id: +b.dataset.del });
+  loadMaterials();
+});
+
+/** Ridimensiona una foto (max 1600px, JPEG) per ridurre peso e costi. */
+function resizeImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = () => reject(new Error('Immagine non leggibile'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+const fileToB64 = f => new Promise((res, rej) => {
+  const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f);
+});
+
+$('#matSave').addEventListener('click', e => busy(e.currentTarget, async () => {
+  const file = $('#matFile').files[0], text = $('#matText').value.trim();
+  const base = { subject: $('#subject').value, title: $('#matTitle').value.trim() };
+  $('#matMsg').textContent = '';
+  let r;
+  if (file) {
+    $('#matMsg').textContent = 'Lettura del materiale in corso…';
+    if (file.type === 'application/pdf') {
+      r = await api('materials.php', { action: 'add_file', ...base, mime: 'application/pdf', data: await fileToB64(file) });
+    } else {
+      r = await api('materials.php', { action: 'add_file', ...base, mime: 'image/jpeg', data: await resizeImage(file) });
+    }
+  } else if (text) {
+    r = await api('materials.php', { action: 'add_text', ...base, content: text });
+  } else { toast('Scegli una foto/PDF o incolla del testo'); return; }
+  $('#matMsg').textContent = '✅ Salvato. Anteprima: ' + (r.preview || '').slice(0, 160) + '…';
+  $('#matFile').value = ''; $('#matText').value = ''; $('#matTitle').value = '';
+  await loadMaterials();
+  $('#material').value = String(r.id);
+}));
+
+/* ---------- PROGRESSI ---------- */
+
+const MODE = { written: '⏱️ Scritto', oral: '🗣️ Orale', practice_set: '✏️ Esercizi' };
+
+async function loadProgress() {
+  $('#progArea').innerHTML = '<p class="muted"><span class="spinner"></span> Caricamento…</p>';
+  try {
+    const r = await api('ai.php', { action: 'results' });
+    const items = r.items || [];
+    if (!items.length) { $('#progArea').innerHTML = '<div class="card muted">Ancora nessun risultato. Inizia con un esercizio!</div>'; return; }
+    // Media per materia
+    const by = {};
+    items.forEach(i => { if (i.grade !== null) (by[i.subject] ||= []).push(+i.grade); });
+    const avg = Object.entries(by).map(([s, g]) => [s, g.reduce((a, b) => a + b, 0) / g.length])
+      .sort((a, b) => a[1] - b[1]);
+    $('#progArea').innerHTML = `
+      <div class="card"><h3>Media per materia</h3>${avg.map(([s, a]) => `
+        <div class="list-item"><span>${esc(s)}</span><b class="${a >= 6 ? '' : 'error'}">${a.toFixed(1)}</b></div>`).join('')}
+        <p class="muted small">Le materie in cima sono quelle su cui conviene lavorare di più.</p></div>
+      <div class="card"><h3>Ultime attività</h3>${items.map(i => `
+        <div class="list-item"><span>${MODE[i.mode] || esc(i.mode)} · ${esc(i.subject)}<br>
+        <span class="muted small">${new Date(i.created_at.replace(' ', 'T') + 'Z').toLocaleString('it-IT')}${i.details?.comment ? ' – ' + esc(i.details.comment).slice(0, 120) + '…' : ''}</span></span>
+        <b>${i.grade !== null ? (+i.grade).toLocaleString('it-IT') : '–'}</b></div>`).join('')}</div>`;
+  } catch (e) { $('#progArea').innerHTML = `<div class="card error">${esc(e.message)}</div>`; }
+}
+
+/* ---------- Avvio ---------- */
+
+if ('speechSynthesis' in window) speechSynthesis.getVoices(); // precarica le voci
+loadMaterials();

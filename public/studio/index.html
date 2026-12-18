@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>Villa Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/style.css?v=scuola-1">
+</head>
+<body>
+
+<!-- APP -->
+<section id="app" class="screen">
+  <header class="top">
+    <img src="assets/icon.svg" alt="" width="44" height="44">
+    <div>
+      <h1>Villa Studio</h1>
+      <p>Preparati all'esame di terza media</p>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="impara" class="active">Impara</button>
+    <button data-tab="esercitati">Esercitati</button>
+    <button data-tab="esame">Esame</button>
+    <button data-tab="materiale">Materiale</button>
+    <button data-tab="progressi">Progressi</button>
+  </nav>
+
+  <!-- Barra contesto comune -->
+  <div class="context card" id="contextBar">
+    <label>Materia
+      <select id="subject"></select>
+    </label>
+    <label>Argomento
+      <input id="topic" placeholder="es. Prima guerra mondiale, i vulcani, il Past Simple…">
+    </label>
+    <label>Materiale
+      <select id="material"><option value="0">— nessuno —</option></select>
+    </label>
+  </div>
+
+  <!-- IMPARA -->
+  <div class="tab" id="tab-impara">
+    <div class="chat" id="learnChat"></div>
+    <form class="composer" id="learnForm">
+      <input id="learnInput" placeholder="Fai una domanda o lascia vuoto per la spiegazione…">
+      <button class="btn mic" type="button" data-mic="learnInput" title="Detta">🎤</button>
+      <button class="btn primary" type="submit">Invia</button>
+    </form>
+    <button class="btn ghost small" id="learnReset">Nuova spiegazione</button>
+  </div>
+
+  <!-- ESERCITATI -->
+  <div class="tab hidden" id="tab-esercitati">
+    <div class="row">
+      <label>Numero esercizi
+        <select id="pracCount"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+      </label>
+      <button class="btn primary" id="pracStart">Genera esercizi</button>
+    </div>
+    <div id="pracArea"></div>
+  </div>
+
+  <!-- ESAME -->
+  <div class="tab hidden" id="tab-esame">
+    <div id="examChooser" class="grid2">
+      <div class="card choice">
+        <div class="ico">⏱️</div>
+        <h3>Simulazione di esame scritto</h3>
+        <p class="muted">Rispondi alle domande e ottieni un voto.</p>
+        <label>Tipo di prova
+          <select id="wKind">
+            <option value="misto">Verifica sulla materia scelta</option>
+            <option value="italiano">Prova di italiano</option>
+            <option value="matematica">Prova di matematica</option>
+            <option value="lingue">Prova di lingua straniera</option>
+          </select>
+        </label>
+        <label id="wLangWrap" class="hidden">Lingua
+          <select id="wLang"><option>inglese</option><option>francese</option><option>spagnolo</option><option>tedesco</option></select>
+        </label>
+        <label>Tempo (minuti)
+          <select id="wMinutes"><option>20</option><option selected>45</option><option>90</option><option>180</option></select>
+        </label>
+        <button class="btn primary" id="wStart">Imposta esame scritto</button>
+      </div>
+      <div class="card choice">
+        <div class="ico">🗣️</div>
+        <h3>Simulazione di esame orale</h3>
+        <p class="muted">Parla con la commissione virtuale e ricevi un voto.</p>
+        <label>Il tuo percorso / argomento di partenza
+          <input id="oPath" placeholder="es. La libertà: Resistenza, Ungaretti, diritti…">
+        </label>
+        <label class="check"><input type="checkbox" id="oVoice" checked> Leggi le domande ad alta voce</label>
+        <button class="btn primary" id="oStart">Imposta esame orale</button>
+      </div>
+    </div>
+    <div id="examArea"></div>
+  </div>
+
+  <!-- MATERIALE -->
+  <div class="tab hidden" id="tab-materiale">
+    <div class="card">
+      <h3>Aggiungi materiale per la materia selezionata</h3>
+      <label>Titolo<input id="matTitle" placeholder="es. Storia pag. 120-125"></label>
+      <label>Foto del libro o PDF
+        <input type="file" id="matFile" accept="image/*,application/pdf">
+      </label>
+      <p class="muted small">…oppure incolla il testo:</p>
+      <textarea id="matText" rows="5" placeholder="Incolla qui appunti o testo"></textarea>
+      <button class="btn primary" id="matSave">Salva materiale</button>
+      <p id="matMsg" class="muted"></p>
+    </div>
+    <div id="matList"></div>
+  </div>
+
+  <!-- PROGRESSI -->
+  <div class="tab hidden" id="tab-progressi">
+    <div id="progArea"></div>
+  </div>
+
+</section>
+
+<!-- CHAT CON VILLA AI -->
+<button id="vBtn" class="v-btn" type="button" aria-label="Apri la chat con Villa AI" aria-expanded="false" aria-controls="vChat">
+  <img src="assets/villa.webp" alt="" width="64" height="64">
+</button>
+<section id="vChat" class="v-chat hidden" role="dialog" aria-label="Chat con Villa AI">
+  <header>
+    <img src="assets/villa.webp" alt="" width="48" height="48">
+    <h2>Villa AI</h2>
+    <button class="btn small" type="button" id="vNew">Nuova chat</button>
+    <button class="v-close" type="button" id="vClose" aria-label="Chiudi la chat">✕</button>
+  </header>
+  <div class="v-log" id="vLog" role="log" aria-live="polite"></div>
+  <form id="vForm">
+    <input id="vInput" placeholder="Scrivi a Villa AI…" aria-label="Il tuo messaggio" maxlength="3000" autocomplete="off">
+    <button class="btn primary" type="submit">Invia</button>
+  </form>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+<script src="assets/app.js?v=scuola-1"></script>
+<script src="assets/chat.js?v=scuola-1"></script>
+</body>
+</html>

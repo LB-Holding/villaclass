@@ -1,0 +1,192 @@
+"use strict";
+
+const importColumns = {
+  title: ["compito", "titolo", "aufgabe", "titel", "task", "title", "summary"],
+  date: ["scadenza", "data", "fälligkeit", "datum", "date", "due", "due date"],
+  subject: ["materia", "fach", "subject"],
+  grade: ["voto", "note", "grade"],
+  note: ["note aggiuntive", "notiz", "notes", "description"],
+};
+
+function schoolDate(value) {
+  if (!value) return "";
+  const day = value.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+  let normalized = value;
+  if (day) normalized = `${day[3]}-${day[2].padStart(2, "0")}-${day[1].padStart(2, "0")}`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return null;
+  const parsed = dateFromKey(normalized);
+  return Number.isFinite(parsed.valueOf()) && dateKey(parsed) === normalized ? normalized : null;
+}
+
+function readCsvRows(text, separator) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (char === '"') {
+      if (quoted && text[index + 1] === '"') {
+        field += '"';
+        index++;
+      } else quoted = !quoted;
+    } else if (!quoted && char === separator) {
+      row.push(field.trim());
+      field = "";
+    } else if (!quoted && char === "\n") {
+      row.push(field.trim());
+      if (row.some(Boolean)) rows.push(row);
+      row = [];
+      field = "";
+    } else field += char;
+  }
+  if (quoted) throw new Error("csv");
+  row.push(field.trim());
+  if (row.some(Boolean)) rows.push(row);
+  return rows;
+}
+
+function readSchoolCsv(text) {
+  const firstLine = text.split("\n", 1)[0];
+  const separator = firstLine.includes(";") ? ";" : firstLine.includes("\t") ? "\t" : ",";
+  const rows = readCsvRows(text, separator);
+  if (!rows.length) return [];
+  const columns = Object.fromEntries(Object.entries(importColumns)
+    .map(([key, choices]) => [key, rows[0].findIndex((value) => choices.includes(value.toLowerCase()))]));
+  const header = columns.title >= 0 || columns.grade >= 0;
+  if (header) rows.shift();
+  if (rows.length > 500) throw new Error("limit");
+  return rows.map((row) => {
+    const get = (key, fallback) => row[header ? columns[key] : fallback]?.trim() ?? "";
+    if (header && columns.grade >= 0 && columns.title < 0) {
+      const subject = get("subject");
+      const raw = get("grade");
+      const grade = Number(raw.replace(",", "."));
+      if (!subject || !/^\d{1,2}(?:[.,]\d{1,2})?$/.test(raw) || grade < 0 || grade > 10) return null;
+      return { grade, subject: subject.slice(0, 70) };
+    }
+    const title = get("title", 0);
+    const date = schoolDate(get("date", 1));
+    if (!title || row.length < 2 || date === null) return null;
+    return { title: title.slice(0, 120), date, subject: get("subject", 2).slice(0, 70), note: get("note", 3).slice(0, 500) };
+  });
+}
+
+function readSchoolCalendar(text) {
+  const unescape = (value) => value.replace(/\\([\\,;nN])/g, (_, char) => char.toLowerCase() === "n" ? "\n" : char);
+  const items = [];
+  let entry;
+  for (const line of text.replace(/\n[ \t]/g, "").split("\n")) {
+    if (/^BEGIN:(VEVENT|VTODO)$/i.test(line)) {
+      entry = {};
+      continue;
+    }
+    if (!entry) continue;
+    if (/^END:(VEVENT|VTODO)$/i.test(line)) {
+      if (items.length >= 500) throw new Error("limit");
+      const raw = entry.DUE || entry.DTSTART || "";
+      const day = raw.match(/^(\d{4})(\d{2})(\d{2})(?:T\d{6}Z?)?$/);
+      const date = day ? schoolDate(`${day[1]}-${day[2]}-${day[3]}`) : raw ? null : "";
+      if (entry.STATUS !== "CANCELLED" && entry.STATUS !== "COMPLETED") {
+        items.push(entry.SUMMARY && date !== null ? {
+          title: unescape(entry.SUMMARY).trim().slice(0, 120),
+          note: unescape(entry.DESCRIPTION ?? "").slice(0, 500),
+          subject: "",
+          date,
+          externalId: entry.UID ? `${entry.UID.slice(0, 240)}:${entry["RECURRENCE-ID"] ?? ""}` : "",
+        } : null);
+      }
+      entry = undefined;
+      continue;
+    }
+    const offset = line.indexOf(":");
+    if (offset > 0) {
+      const key = line.slice(0, offset).split(";", 1)[0].toUpperCase();
+      if (["SUMMARY", "DESCRIPTION", "DUE", "DTSTART", "STATUS", "UID", "RECURRENCE-ID"].includes(key)) entry[key] = line.slice(offset + 1);
+    }
+  }
+  return items;
+}
+
+function importIntoPlanner(rows, source, planner, classroomTasks) {
+  let tasks = 0;
+  let grades = 0;
+  let skipped = 0;
+  const identity = (task) => [task.source, task.title.trim().toLowerCase(), task.date ?? ""].join("\u0000");
+  const existing = new Set([...planner.tasks, ...classroomTasks].map(identity));
+  const occurrences = new Map();
+  const gradeIds = new Set(planner.grades.map((row) => row.importKey));
+  for (const row of rows) {
+    if (!row || (typeof row.grade !== "number" && !row.title)) {
+      skipped++;
+    } else if (typeof row.grade === "number") {
+      const label = `${source}:${row.subject.trim().toLowerCase()}:${row.grade}`;
+      const count = (occurrences.get(label) ?? 0) + 1;
+      occurrences.set(label, count);
+      const importKey = `${label}:${count}`;
+      if (gradeIds.has(importKey)) skipped++;
+      else {
+        planner.grades.push({ value: row.grade, subject: row.subject, id: createId(), importKey });
+        gradeIds.add(importKey);
+        grades++;
+      }
+    } else {
+      const task = { ...row, source, done: false, reminder: "" };
+      const key = identity(task);
+      const index = row.externalId ? planner.tasks.findIndex((item) => item.source === source && item.externalId === row.externalId) : -1;
+      if (index >= 0) {
+        const previous = planner.tasks[index];
+        planner.tasks[index] = { ...previous, ...row };
+        existing.add(key);
+        tasks++;
+      } else if (existing.has(key)) {
+        skipped++;
+      } else {
+        existing.add(key);
+        planner.tasks.push({ ...task, id: createId() });
+        tasks++;
+      }
+    }
+  }
+  return { tasks, grades, skipped };
+}
+
+function attachSchoolImport() {
+  const dialog = $("#school-import");
+  const form = $("#school-import-form");
+  const feedback = $("#school-import-result");
+  let source = "manual";
+
+  document.querySelectorAll("[data-import]").forEach((button) => {
+    button.addEventListener("click", () => {
+      source = button.dataset.import;
+      form.reset();
+      feedback.textContent = "";
+      connections.close();
+      dialog.showModal();
+    });
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const file = $("#school-import-file").files[0];
+    const submit = form.querySelector("button[type=submit]");
+    submit.disabled = true;
+    try {
+      if (file && file.size > 200_000) throw new Error("limit");
+      const raw = (file ? await file.text() : $("#school-import-text").value).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+      if (!raw || raw.length > 200_000) throw new Error("empty");
+      const rows = /^BEGIN:VCALENDAR/i.test(raw) ? readSchoolCalendar(raw) : readSchoolCsv(raw);
+      const counts = importIntoPlanner(rows, source, state, remoteTasks);
+      if (counts.tasks || counts.grades) {
+        saveState();
+        filter = "all";
+        render();
+        feedback.textContent = t("importResult", counts);
+      } else feedback.textContent = t("importNoRows", counts);
+    } catch {
+      feedback.textContent = t("importInvalid");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}

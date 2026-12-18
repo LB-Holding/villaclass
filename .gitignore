@@ -1,0 +1,8 @@
+# Segreti: mai su GitHub
+public/api/config.php
+.env
+*.sqlite
+# Locale
+/tmp/
+.DS_Store
+Thumbs.db
