@@ -239,7 +239,7 @@ function attachSchoolImport() {
       ];
       if (!lines.length) { feedback.textContent = t("importShotNone"); return; }
       const text = $("#school-import-text");
-      text.value = (text.value.trim() ? text.value.trim() + "\n" : "") + lines.join("\n");
+      text.value = lines.join("\n"); // ogni screenshot sostituisce le righe lette prima
       shot.value = "";
       pasted = null;
       feedback.textContent = t("importShotDone", { count: lines.length });
@@ -265,6 +265,11 @@ function attachSchoolImport() {
         filter = "all";
         render();
         feedback.textContent = t("importResult", counts);
+        // Importato: svuota file e righe, così non restano dati vecchi per il prossimo import
+        $("#school-import-file").value = "";
+        $("#school-import-text").value = "";
+        shot.value = "";
+        pasted = null;
       } else feedback.textContent = t("importNoRows", counts);
     } catch {
       feedback.textContent = t("importInvalid");
