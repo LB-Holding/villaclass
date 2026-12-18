@@ -406,6 +406,8 @@ function render() {
   $("#today-label").dateTime = today;
   $("#today-label").textContent = dateLabel(dateFromKey(today), { dateStyle: "full" });
   $("#greeting").textContent = state.name ? t("greeting", { name: state.name }) : t("heroStart");
+  // Con l'accesso solo il saluto («Ciao, Ryan!»); senza accesso «La scuola sotto controllo.»
+  $("#hero-line").hidden = Boolean(state.name);
   const sorted = allTasks().sort((a, b) => Number(a.done) - Number(b.done)
     || (a.date || "9999").localeCompare(b.date || "9999")
     || a.title.localeCompare(b.title, uiLocale()));

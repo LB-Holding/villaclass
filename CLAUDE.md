@@ -8,6 +8,8 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 - http://localhost/villaclass/ (copia di `public/` in `C:\xampp\htdocs\villaclass`), installer `_locale/installa.php`, simulatore AI `_locale/mock-ai.php`
 - DB locale `villaclass_local` (XAMPP MySQL), separato dal server; XAMPP con PHP 8.2.12: il codice non usa funzioni solo 8.3
 - Aggiornare la copia locale: `tools/xampp/aggiorna-xampp.bat`
+- Sul PC di LB: Apache XAMPP su porta 8080 (80 = IIS) → http://localhost:8080/villaclass/; DB = MySQL Server 8.2 (porta 3306), non il MySQL di XAMPP
+- Google OAuth: progetto Google Cloud «VillaClass» (ID `villaclass`) di kninjaman9@gmail.com. ToDo: aggiungere lbellanova@gmail.com come Proprietario (IAM)
 
 ### 2026-12-18 – VillaClass sostituisce Studio Esame su scuola.bellanova-cosmetics.com (pronto, non pubblicato)
 - Decisioni LB: stesso indirizzo; account unico con agenda nel DB MySQL; solo account creati dal genitore; repo privato in LB-Holding con deploy da cPanel
