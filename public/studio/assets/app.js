@@ -180,18 +180,114 @@ function chosenVoice() {
   return voices.find(v => v.name === saved) || voices[0] || null;
 }
 
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(String(text).replace(/[*_#`]/g, ''));
-  u.lang = 'it-IT';
-  const v = chosenVoice();
-  if (v) { u.voice = v; u.lang = v.lang; }
-  // Le voci naturali vanno bene a velocità normale; quelle di sistema un po' più lente sono più comprensibili
-  u.rate = v && /natural|neural|online|google/i.test(v.name) ? 1 : 0.92;
-  u.pitch = 1;
-  speechSynthesis.speak(u);
-}
+/* ---------- Lettore: legge frase per frase, con pausa e ripetizione ---------- */
+
+const Reader = {
+  parts: [], index: 0, playing: false, session: 0,
+
+  /** Testo → frasi (senza simboli markdown), per poter ripetere o saltare un passaggio. */
+  split(text) {
+    const clean = String(text).replace(/[*_#`>]/g, '').replace(/→/g, ', ').replace(/\s*\n\s*/g, '\n');
+    return clean.split(/(?<=[.!?…;:])\s+|\n+/).map(t => t.trim()).filter(t => /[\p{L}\p{N}]/u.test(t));
+  },
+
+  play(text) {
+    if (!('speechSynthesis' in window)) { toast('La lettura ad alta voce non è supportata da questo browser.'); return; }
+    this.parts = this.split(text);
+    this.index = 0;
+    if (!this.parts.length) return;
+    this.playing = true;
+    this.speakCurrent();
+  },
+
+  speakCurrent() {
+    speechSynthesis.cancel();
+    const mine = ++this.session;
+    const u = new SpeechSynthesisUtterance(this.parts[this.index]);
+    u.lang = 'it-IT';
+    const v = chosenVoice();
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = (v && /natural|neural|online|google/i.test(v.name) ? 1 : 0.92) * this.speed;
+    u.onend = () => {
+      if (mine !== this.session || !this.playing) return;
+      if (this.index < this.parts.length - 1) { this.index++; this.speakCurrent(); }
+      else { this.playing = false; this.render(); }
+    };
+    speechSynthesis.speak(u);
+    this.render();
+  },
+
+  speed: 1,
+  pause()   { this.playing = false; this.session++; if ('speechSynthesis' in window) speechSynthesis.cancel(); this.render(); },
+  resume()  { if (!this.parts.length) return; this.playing = true; this.speakCurrent(); },
+  toggle()  { this.playing ? this.pause() : this.resume(); },
+  repeat()  { this.playing = true; this.speakCurrent(); },
+  prev()    { this.index = Math.max(0, this.index - 1); this.playing = true; this.speakCurrent(); },
+  next()    { if (this.index < this.parts.length - 1) { this.index++; this.playing = true; this.speakCurrent(); } },
+  restart() { this.index = 0; this.playing = true; this.speakCurrent(); },
+  stop()    { this.pause(); this.parts = []; this.render(); },
+
+  render() {
+    const bar = $('#readerBar');
+    if (!bar) return;
+    bar.classList.toggle('hidden', !this.parts.length);
+    if (!this.parts.length) return;
+    $('#rdText').textContent = this.parts[this.index];
+    $('#rdPos').textContent = `${this.index + 1}/${this.parts.length}`;
+    $('#rdToggle').textContent = this.playing ? '⏸' : '▶';
+    $('#rdToggle').setAttribute('aria-label', this.playing ? 'Pausa' : 'Riprendi');
+  },
+};
+
+function speak(text) { Reader.play(text); }
+
+// Barra del lettore (una sola, in fondo alla pagina)
+document.body.insertAdjacentHTML('beforeend', `
+  <div id="readerBar" class="reader hidden" role="region" aria-label="Lettura ad alta voce">
+    <span class="rd-pos" id="rdPos"></span>
+    <span class="rd-text" id="rdText"></span>
+    <span class="rd-btns">
+      <button type="button" data-rd="restart" aria-label="Dall'inizio" title="Dall'inizio">⏮</button>
+      <button type="button" data-rd="prev" aria-label="Frase precedente" title="Frase precedente">⏪</button>
+      <button type="button" data-rd="toggle" id="rdToggle" aria-label="Pausa" title="Pausa / riprendi">⏸</button>
+      <button type="button" data-rd="repeat" aria-label="Ripeti la frase" title="Ripeti la frase">↺</button>
+      <button type="button" data-rd="next" aria-label="Frase successiva" title="Frase successiva">⏩</button>
+      <button type="button" data-rd="speed" id="rdSpeed" aria-label="Velocità" title="Velocità">1×</button>
+      <button type="button" data-rd="stop" aria-label="Chiudi" title="Ferma e chiudi">✕</button>
+    </span>
+  </div>`);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rd]');
+  if (b) {
+    const action = b.dataset.rd;
+    if (action === 'speed') {
+      Reader.speed = Reader.speed === 1 ? 0.8 : Reader.speed === 0.8 ? 1.2 : 1;
+      b.textContent = String(Reader.speed).replace('.', ',') + '×';
+      if (Reader.playing) Reader.repeat();
+    } else Reader[action]();
+    return;
+  }
+  // 🔊 su un messaggio o un testo: legge quel blocco
+  const r = e.target.closest('[data-read]');
+  if (!r) return;
+  const box = r.dataset.read ? document.getElementById(r.dataset.read) : r.closest('.msg');
+  if (!box) return;
+  const copy = box.cloneNode(true);
+  copy.querySelectorAll('[data-read], button').forEach(n => n.remove());
+  // innerText conserva gli a capo solo se l'elemento è nella pagina: copia fuori schermo
+  copy.style.cssText = 'position:fixed;left:-10000px;top:0;width:600px;opacity:0;pointer-events:none';
+  document.body.append(copy);
+  const text = copy.innerText;
+  copy.remove();
+  Reader.play(text);
+});
+document.addEventListener('keydown', e => {
+  if (!Reader.parts.length || /input|textarea|select/i.test(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); Reader.toggle(); }
+  if (e.key === 'ArrowLeft') Reader.prev();
+  if (e.key === 'ArrowRight') Reader.next();
+});
+window.addEventListener('pagehide', () => { Reader.stop(); });
 
 /** Menu «Voce» nella scheda dell'esame orale: elenca le voci italiane e ricorda la scelta. */
 function fillVoices() {
@@ -241,8 +337,10 @@ $('#tabs').addEventListener('click', e => {
 
 let learnHistory = [];
 
+const READ_BTN = '<button type="button" class="read-btn" data-read aria-label="Leggi ad alta voce" title="Leggi ad alta voce">🔊</button>';
+
 function renderChat(el, hist) {
-  el.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? md(m.text) : esc(m.text)}</div>`).join('');
+  el.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? READ_BTN + md(m.text) : esc(m.text)}</div>`).join('');
   el.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -334,7 +432,7 @@ function renderWritten(exam, minutes) {
   area.innerHTML = `
     <div class="timer" id="timer"></div>
     <div class="card"><h3>${esc(exam.title)}</h3><p>${esc(exam.instructions)}</p>
-      ${exam.text ? `<div class="reading">${esc(exam.text)}</div>` : ''}</div>
+      ${exam.text ? `<div class="reading" id="examReading">${esc(exam.text)}</div><button type="button" class="btn ghost small" data-read="examReading">🔊 Leggi il testo</button>` : ''}</div>
     ${qs.map((q, i) => `<div class="q"><p><b>${i + 1}.</b> ${esc(q.q)}</p>
       ${q.type === 'mc'
         ? (q.options || []).map((o, j) => `<label class="check"><input type="radio" name="w${i}" value="${j}"> ${esc(o)}</label>`).join('')
@@ -370,7 +468,7 @@ function renderWritten(exam, minutes) {
 function resetExam() {
   clearInterval(timerId);
   if (oral.stop) oral.stop();
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  Reader.stop();
   $('#examArea').innerHTML = '';
   $('#examChooser').classList.remove('hidden');
 }
@@ -405,7 +503,7 @@ $('#oStart').addEventListener('click', e => busy(e.currentTarget, async () => {
 function toggleOralMic() {
   const btn = $('#oralMic');
   if (oral.stop) { oral.stop(); return; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  Reader.stop();
   const ta = $('#oralText'), base = ta.value ? ta.value + ' ' : '';
   btn.classList.add('rec');
   oral.stop = listen((fin, interim) => { ta.value = base + fin + (interim ? ' ' + interim : ''); },
@@ -433,7 +531,7 @@ async function sendOral() {
 async function gradeOral() {
   if (oral.stop) oral.stop();
   if (oral.history.filter(m => m.role === 'user').length < 2) { toast('Rispondi ad almeno due domande prima della valutazione'); return; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  Reader.stop();
   const r = await api('ai.php', { action: 'oral_grade', subject: ctx().subject, history: oral.history });
   const c = r.criteria || {};
   $('#examArea').innerHTML = `<div class="card">${gradeHtml(r.grade)}

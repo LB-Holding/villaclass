@@ -166,3 +166,19 @@ body:has(#tab-esame:not(.hidden) #examArea:not(:empty)) :is(.v-btn, .v-chat) { d
 
 .voice-row { display: flex; gap: .5rem; align-items: center; }
 .voice-row select { flex: 1; }
+
+/* Lettore ad alta voce */
+.msg.assistant { position: relative; }
+.read-btn { float: right; margin: -4px -6px 4px 8px; border: 0; background: var(--tint, #f1ecfb); border-radius: 999px; width: 34px; height: 34px; cursor: pointer; font-size: 16px; }
+.read-btn:hover { filter: brightness(.95); }
+.reader { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; width: min(760px, calc(100% - 24px));
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; padding: 10px 14px; border-radius: 16px;
+  background: #2b1d4a; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.reader.hidden { display: none; }
+.rd-pos { font-size: 12px; opacity: .7; }
+.rd-text { font-size: 14px; line-height: 1.35; max-height: 3.9em; overflow: auto; }
+.rd-btns { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.rd-btns button { min-width: 42px; height: 38px; border: 0; border-radius: 10px; background: rgba(255,255,255,.12); color: #fff; font-size: 17px; cursor: pointer; }
+.rd-btns button:hover { background: rgba(255,255,255,.22); }
+#rdToggle { background: #7b4fd6; }
+body:has(.reader:not(.hidden)) .v-btn { bottom: 150px; }

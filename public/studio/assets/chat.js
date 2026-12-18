@@ -15,7 +15,7 @@
         <div class="chips">${SUGGEST.map(s => `<button class="chip" type="button">${esc(s)}</button>`).join('')}</div>`;
       return;
     }
-    log.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? md(m.text) : esc(m.text)}</div>`).join('')
+    log.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? READ_BTN + md(m.text) : esc(m.text)}</div>`).join('')
       + (waiting ? '<div class="msg assistant muted">Villa AI sta scrivendo…</div>' : '');
     // Risposta nuova: mostra l'inizio; altrimenti il fondo
     const last = log.lastElementChild;

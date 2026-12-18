@@ -74,7 +74,7 @@ switch ($in['action'] ?? '') {
         $text = claude($uid, $msgs,
             "Modalità IMPARA.\n$ctx\nSpiega in modo chiaro e ordinato, con paragrafi brevi, esempi concreti e "
             . "un elenco finale 'Da ricordare' (3–5 punti). Usa **grassetto** per i concetti chiave. "
-            . "Alle domande successive rispondi in modo mirato. Se utile, termina con una domanda di verifica.");
+            . "Alle domande successive rispondi in modo mirato. Se utile, termina con una domanda di verifica.", false, 3000);
         out(['reply' => $text]);
 
     // ---------------- ESERCITATI ----------------

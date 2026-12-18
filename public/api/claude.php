@@ -94,12 +94,18 @@ function claude(int $uid, array $messages, string $system, bool $smart = false, 
     addUsage($uid, (int)($data['usage']['input_tokens'] ?? 0), (int)($data['usage']['output_tokens'] ?? 0));
 
     $text = '';
+    $truncated = ($data['stop_reason'] ?? '') === 'max_tokens';
     foreach ($data['content'] as $block) {
         if (($block['type'] ?? '') === 'text') {
             $text .= $block['text'];
         }
     }
-    return trim($text);
+    $text = trim($text);
+    if ($truncated && !str_contains($system, 'ESCLUSIVAMENTE con un oggetto JSON')) {
+        // Testo interrotto per lunghezza: lo dice chiaramente invece di lasciare un elenco a metà
+        $text = preg_replace('/\n\s*\d+\.\s*$/', '', $text) . "\n\n_(La risposta è stata interrotta perché troppo lunga: scrivi «continua» per il resto.)_";
+    }
+    return $text;
 }
 
 /** Come claude(), ma pretende e decodifica un oggetto JSON. */
