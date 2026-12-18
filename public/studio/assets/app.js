@@ -114,8 +114,10 @@ async function busy(btn, fn) {
 const ctx = () => ({
   subject: $('#subject').value,
   topic: $('#topic').value.trim(),
-  material_id: +$('#material').value || 0,
+  material_id: /^\d+$/.test($('#material').value) ? +$('#material').value : 0,
+  resource_id: $('#material').value.startsWith('r') ? +$('#material').value.slice(1) : 0,
 });
+const hasSource = () => ctx().material_id > 0 || ctx().resource_id > 0;
 
 function gradeHtml(g) {
   const n = Number(g) || 0;
@@ -375,7 +377,7 @@ $('#learnForm').addEventListener('submit', e => {
   e.preventDefault();
   const btn = e.submitter || $('#learnForm button[type=submit]');
   const q = $('#learnInput').value.trim();
-  if (!q && !$('#topic').value.trim() && !+$('#material').value) { toast('Scrivi un argomento o una domanda'); return; }
+  if (!q && !$('#topic').value.trim() && !hasSource()) { toast('Scrivi un argomento o una domanda'); return; }
   learnHistory.push({ role: 'user', text: q || `Spiegami: ${$('#topic').value.trim() || 'il materiale selezionato'}` });
   renderChat($('#learnChat'), learnHistory);
   $('#learnInput').value = '';
@@ -396,7 +398,7 @@ $('#learnReset').addEventListener('click', () => { learnHistory = []; $('#learnC
 /* ---------- ESERCITATI ---------- */
 
 $('#pracStart').addEventListener('click', e => busy(e.currentTarget, async () => {
-  if (!ctx().topic && !ctx().material_id) { toast('Indica un argomento o scegli un materiale'); return; }
+  if (!ctx().topic && !hasSource()) { toast('Indica un argomento o scegli un materiale'); return; }
   const r = await api('ai.php', { action: 'practice_generate', ...ctx(), count: +$('#pracCount').value });
   renderPractice(r.questions || []);
 }));
@@ -455,7 +457,7 @@ let timerId = null;
 
 $('#wStart').addEventListener('click', e => busy(e.currentTarget, async () => {
   const kind = $('#wKind').value;
-  if (kind === 'misto' && !ctx().topic && !ctx().material_id) { toast('Per la verifica indica un argomento o un materiale'); return; }
+  if (kind === 'misto' && !ctx().topic && !hasSource()) { toast('Per la verifica indica un argomento o un materiale'); return; }
   const exam = await api('ai.php', { action: 'written_generate', ...ctx(), kind, language: $('#wLang').value });
   renderWritten(exam, +$('#wMinutes').value);
 }));
@@ -584,8 +586,13 @@ async function loadMaterials() {
   try {
     const r = await api('materials.php', { action: 'list' });
     const items = r.items || [];
+    const res = await api('resources.php', { action: 'list' }).then(x => x.items || []).catch(() => []);
+    resources = res;
+    const keep = $('#material').value;
     $('#material').innerHTML = '<option value="0">— nessuno —</option>' +
-      items.map(m => `<option value="${m.id}">${esc(m.subject)}: ${esc(m.title)}</option>`).join('');
+      (items.length ? `<optgroup label="Il tuo materiale">${items.map(m => `<option value="${m.id}">${esc(m.subject)}: ${esc(m.title)}</option>`).join('')}</optgroup>` : '') +
+      (res.length ? `<optgroup label="Esercitazioni del docente">${res.map(x => `<option value="r${x.id}">${esc(x.subject || 'Altro')}: ${esc(x.title)}</option>`).join('')}</optgroup>` : '');
+    if ([...$('#material').options].some(o => o.value === keep)) $('#material').value = keep;
     $('#matList').innerHTML = items.length ? `<div class="card"><h3>Il tuo materiale</h3>${items.map(m => `
       <div class="list-item"><span><b>${esc(m.title)}</b><br><span class="muted small">${esc(m.subject)} · ${m.chars} caratteri</span></span>
       <button class="btn ghost small" data-del="${m.id}">Elimina</button></div>`).join('')}</div>` : '';
@@ -705,6 +712,7 @@ function renderResources() {
           <span class="muted small">${new Date(x.created_at.replace(' ', 'T')).toLocaleDateString('it-IT')} · ${Math.round(x.size / 1024)} KB</span></button>
         <span class="res-actions">
           <button class="btn primary small" type="button" data-open="${x.id}">Apri</button>
+          <button class="btn ghost small" type="button" data-ask="${x.id}">Chiedi a Villa AI</button>
           <button class="btn ghost small" type="button" data-rename="${x.id}">Rinomina</button>
           <button class="btn ghost small" type="button" data-resdel="${x.id}">Elimina</button>
         </span>
@@ -730,6 +738,15 @@ $('#resClose').addEventListener('click', () => {
 $('#resList').addEventListener('click', async e => {
   const open = e.target.closest('[data-open]');
   if (open) { openResource(open.dataset.open); return; }
+  const ask = e.target.closest('[data-ask]');
+  if (ask) {
+    const x = resources.find(r => String(r.id) === ask.dataset.ask);
+    if (x?.subject && [...$('#subject').options].some(o => o.value === x.subject)) $('#subject').value = x.subject;
+    $('#material').value = 'r' + ask.dataset.ask;
+    document.querySelector('[data-tab="impara"]').click();
+    $('#learnInput').focus();
+    return;
+  }
   const ren = e.target.closest('[data-rename]');
   if (ren) {
     const x = resources.find(r => String(r.id) === ren.dataset.rename);
@@ -738,12 +755,14 @@ $('#resList').addEventListener('click', async e => {
     const subject = prompt('Materia', x?.subject || '') ?? x?.subject;
     await api('resources.php', { action: 'rename', id: +ren.dataset.rename, title, subject }).catch(err => toast(err.message));
     loadResources();
+    loadMaterials();
     return;
   }
   const del = e.target.closest('[data-resdel]');
   if (del && confirm('Eliminare questa esercitazione?')) {
     await api('resources.php', { action: 'delete', id: +del.dataset.resdel }).catch(err => toast(err.message));
     loadResources();
+    loadMaterials();
   }
 });
 $('#resAdd').addEventListener('click', e => busy(e.currentTarget, async () => {
@@ -760,6 +779,7 @@ $('#resAdd').addEventListener('click', e => busy(e.currentTarget, async () => {
   $('#resFile').value = '';
   $('#resMsg').textContent = ok ? `${ok} esercitazione/i importata/e.` : '';
   await loadResources();
+  loadMaterials();
 }));
 resSubjects();
 
