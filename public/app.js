@@ -364,27 +364,64 @@ function renderAgenda(upcoming, today) {
   }
 }
 
+function subjectKey(subject) {
+  return subject.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function displayAverage(value) {
+  return new Intl.NumberFormat(uiLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+}
+
+// Media come ClasseViva: prima la media di ogni materia, poi la media delle medie.
+function gradeSummary(grades) {
+  const groups = new Map();
+  for (const grade of grades) {
+    const key = subjectKey(grade.subject);
+    if (!groups.has(key)) groups.set(key, { subject: grade.subject.trim(), grades: [] });
+    groups.get(key).grades.push(grade);
+  }
+  const subjects = [...groups.values()]
+    .map((group) => ({ ...group, average: group.grades.reduce((sum, item) => sum + item.value, 0) / group.grades.length }))
+    .sort((a, b) => a.subject.localeCompare(b.subject, uiLocale()));
+  const average = subjects.length ? subjects.reduce((sum, item) => sum + item.average, 0) / subjects.length : null;
+  return { subjects, average };
+}
+
 function renderGrades() {
-  const { length } = state.grades;
-  const average = state.grades.reduce((sum, item) => sum + item.value, 0) / length;
-  $("#grade-average").textContent = length ? `${displayNumber(average)} / 10` : "–";
+  const { subjects, average } = gradeSummary(state.grades);
+  $("#grade-average").textContent = average === null ? "–" : `${displayAverage(average)} / 10`;
   const list = $("#grade-list");
   list.replaceChildren();
-  if (!length) list.append(node("li", "muted", t("noGrades")));
-  for (const grade of state.grades) {
-    const row = node("li", "grade-row");
-    const remove = node("button", "icon-button");
-    remove.type = "button";
-    remove.setAttribute("aria-label", `${t("delete")} ${grade.subject} ${displayNumber(grade.value)}`);
-    remove.append(icon("trash"));
-    remove.addEventListener("click", () => {
-      state.grades = state.grades.filter((item) => item.id !== grade.id);
-      saveState();
-      renderGrades();
-      $("#grade-subject").focus();
-    });
-    row.append(node("span", "", grade.subject), node("strong", "", displayNumber(grade.value)), remove);
-    list.append(row);
+  if (!subjects.length) {
+    list.append(node("li", "muted", t("noGrades")));
+    return;
+  }
+  const total = node("li", "grade-total");
+  total.append(node("span", "", t("gradeOverall", { count: subjects.length })), node("strong", average < 6 ? "grade-low" : "", displayAverage(average)));
+  list.append(total);
+  for (const group of subjects) {
+    const head = node("li", "grade-subject");
+    head.append(
+      node("span", "", `${group.subject} · ${t(group.grades.length === 1 ? "gradeCountOne" : "gradeCount", { count: group.grades.length })}`),
+      node("strong", group.average < 6 ? "grade-low" : "", displayAverage(group.average)),
+    );
+    list.append(head);
+    const chips = node("li", "grade-chips");
+    for (const grade of group.grades) {
+      const chip = node("span", grade.value < 6 ? "grade-chip grade-low" : "grade-chip", displayNumber(grade.value));
+      const remove = node("button", "grade-chip-remove", "×");
+      remove.type = "button";
+      remove.setAttribute("aria-label", `${t("delete")} ${grade.subject} ${displayNumber(grade.value)}`);
+      remove.addEventListener("click", () => {
+        state.grades = state.grades.filter((item) => item.id !== grade.id);
+        saveState();
+        renderGrades();
+        $("#grade-subject").focus();
+      });
+      chip.append(remove);
+      chips.append(chip);
+    }
+    list.append(chips);
   }
 }
 

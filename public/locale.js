@@ -259,3 +259,9 @@ Object.assign(words, {
   importShotNone: ["Nello screenshot non ho trovato compiti o voti.", "Im Screenshot wurden keine Aufgaben oder Noten gefunden.", "No tasks or grades found in the screenshot."],
   importShotDone: ["{count} righe lette: controllale qui sotto, poi importa.", "{count} Zeilen gelesen: unten prüfen, dann importieren.", "{count} lines read: check them below, then import."],
 });
+Object.assign(words, {
+  gradeCopy: ["Come ClasseViva: prima la media di ogni materia, poi la media delle medie. Voti su 10.", "Wie in ClasseViva: zuerst der Durchschnitt pro Fach, dann der Durchschnitt dieser Fachdurchschnitte. Noten auf der 10er-Skala.", "Like ClasseViva: first the average per subject, then the average of those averages. Grades out of 10."],
+  gradeOverall: ["Media generale ({count} materie)", "Gesamtdurchschnitt ({count} Fächer)", "Overall average ({count} subjects)"],
+  gradeCount: ["{count} voti", "{count} Noten", "{count} grades"],
+  gradeCountOne: ["1 voto", "1 Note", "1 grade"],
+});
