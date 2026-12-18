@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/style.css?v=scuola-1">
+<link rel="stylesheet" href="assets/style.css?v=scuola-2">
 </head>
 <body>
 
@@ -97,6 +97,11 @@
           <input id="oPath" placeholder="es. La libertà: Resistenza, Ungaretti, diritti…">
         </label>
         <label class="check"><input type="checkbox" id="oVoice" checked> Leggi le domande ad alta voce</label>
+        <label>Voce
+          <span class="row voice-row"><select id="oVoiceName"><option value="">Voce predefinita</option></select>
+          <button class="btn ghost small" type="button" id="oVoiceTest">▶ Prova</button></span>
+        </label>
+        <p class="muted small">★ = voce naturale. Le più belle sono in Microsoft Edge («Elsa/Isabella/Diego Online (Natural)») e in Chrome («Google italiano»).</p>
         <button class="btn primary" id="oStart">Imposta esame orale</button>
       </div>
     </div>
@@ -145,7 +150,7 @@
 </section>
 
 <div id="toast" class="toast hidden"></div>
-<script src="assets/app.js?v=scuola-3"></script>
+<script src="assets/app.js?v=scuola-4"></script>
 <script src="assets/chat.js?v=scuola-1"></script>
 </body>
 </html>

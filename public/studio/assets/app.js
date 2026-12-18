@@ -161,16 +161,56 @@ function listen(onText, onEnd) {
   return () => rec.stop();
 }
 
+/* ---------- Voce (lettura ad alta voce) ---------- */
+
+const VOICE_KEY = 'villa:voce';
+
+/** Voci italiane del browser, dalla più naturale alla più «robotica». */
+function italianVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  const score = v => (/natural|neural/i.test(v.name) ? 0 : /online/i.test(v.name) ? 1 : /google/i.test(v.name) ? 2 : v.localService ? 4 : 3)
+    + (v.lang.toLowerCase() === 'it-it' ? 0 : 0.5);
+  return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('it')).sort((a, b) => score(a) - score(b));
+}
+
+function chosenVoice() {
+  const voices = italianVoices();
+  let saved = '';
+  try { saved = localStorage.getItem(VOICE_KEY) || ''; } catch { /* storage disattivato */ }
+  return voices.find(v => v.name === saved) || voices[0] || null;
+}
+
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(String(text).replace(/[*_#`]/g, ''));
   u.lang = 'it-IT';
-  const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('it'));
-  if (v) u.voice = v;
-  u.rate = 0.95;
+  const v = chosenVoice();
+  if (v) { u.voice = v; u.lang = v.lang; }
+  // Le voci naturali vanno bene a velocità normale; quelle di sistema un po' più lente sono più comprensibili
+  u.rate = v && /natural|neural|online|google/i.test(v.name) ? 1 : 0.92;
+  u.pitch = 1;
   speechSynthesis.speak(u);
 }
+
+/** Menu «Voce» nella scheda dell'esame orale: elenca le voci italiane e ricorda la scelta. */
+function fillVoices() {
+  const sel = $('#oVoiceName');
+  if (!sel) return;
+  const voices = italianVoices();
+  const current = chosenVoice();
+  sel.innerHTML = voices.length
+    ? voices.map(v => `<option value="${escRaw(v.name)}"${current && v.name === current.name ? ' selected' : ''}>${escRaw(v.name.replace(/^Microsoft\s+/, '').replace(/\s+-\s+.*$/, ''))}${/natural|neural|online|google/i.test(v.name) ? ' ★' : ''}</option>`).join('')
+    : '<option value="">Voce predefinita</option>';
+}
+if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', fillVoices);
+document.addEventListener('change', e => {
+  if (e.target.id !== 'oVoiceName') return;
+  try { localStorage.setItem(VOICE_KEY, e.target.value); } catch { /* ignora */ }
+});
+document.addEventListener('click', e => {
+  if (e.target.id === 'oVoiceTest') speak('Ciao! Sono la voce del colloquio. Ti farò qualche domanda, rispondi con calma.');
+});
 
 /** Pulsanti 🎤 generici collegati a un input (data-mic="idInput"). */
 document.addEventListener('click', e => {
@@ -496,5 +536,5 @@ async function loadProgress() {
 
 /* ---------- Avvio ---------- */
 
-if ('speechSynthesis' in window) speechSynthesis.getVoices(); // precarica le voci
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); fillVoices(); } // precarica le voci
 loadMaterials();
