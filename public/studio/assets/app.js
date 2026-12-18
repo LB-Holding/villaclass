@@ -173,6 +173,23 @@ function italianVoices() {
   return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('it')).sort((a, b) => score(a) - score(b));
 }
 
+/** Lingua di lettura dalla materia scelta: l'inglese si legge con voce inglese, la seconda lingua con voce francese. */
+function readingLang() {
+  const subject = ($('#subject')?.value || '').toLowerCase();
+  if (subject.startsWith('inglese')) return 'en';
+  if (subject.startsWith('seconda lingua')) return 'fr';
+  return 'it';
+}
+
+/** Voce migliore per una lingua straniera (naturali prima; inglese britannico prima). */
+function foreignVoice(lang) {
+  if (!('speechSynthesis' in window)) return null;
+  const pref = { en: 'en-gb', fr: 'fr-fr' }[lang];
+  const score = v => (/natural|neural/i.test(v.name) ? 0 : /online/i.test(v.name) ? 1 : /google/i.test(v.name) ? 2 : 3)
+    + (v.lang.toLowerCase() === pref ? 0 : 0.5);
+  return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => score(a) - score(b))[0] || null;
+}
+
 function chosenVoice() {
   const voices = italianVoices();
   let saved = '';
@@ -181,6 +198,20 @@ function chosenVoice() {
 }
 
 /* ---------- Lettore: legge frase per frase, con pausa e ripetizione ---------- */
+
+/** Testo leggibile di un blocco (messaggio, domanda con opzioni A/B/C/D), senza pulsanti e campi. */
+function blockText(box) {
+  const copy = box.cloneNode(true);
+  copy.querySelectorAll('.read-btn, [data-read], .fb, textarea, .row, .mic, .chk').forEach(n => n.remove());
+  copy.querySelectorAll('.opt').forEach((o, j) => { o.textContent = `${'ABCDEF'[j] || j + 1}) ${o.textContent.trim().replace(/[.!?]?$/, '.')}`; o.style.display = 'block'; });
+  copy.querySelectorAll('p > b:first-child').forEach(b => { b.textContent = b.textContent.replace(/^(\d+)\.$/, '$1)'); });
+  // innerText conserva gli a capo solo se l'elemento è nella pagina: copia fuori schermo
+  copy.style.cssText = 'position:fixed;left:-10000px;top:0;width:600px;opacity:0;pointer-events:none';
+  document.body.append(copy);
+  const text = copy.innerText;
+  copy.remove();
+  return text;
+}
 
 const Reader = {
   parts: [], index: 0, playing: false, session: 0,
@@ -191,8 +222,10 @@ const Reader = {
     return clean.split(/(?<=[.!?…;:])\s+|\n+/).map(t => t.trim()).filter(t => /[\p{L}\p{N}]/u.test(t));
   },
 
-  play(text) {
+  lang: 'it',
+  play(text, lang = 'it') {
     if (!('speechSynthesis' in window)) { toast('La lettura ad alta voce non è supportata da questo browser.'); return; }
+    this.lang = lang;
     this.parts = this.split(text);
     this.index = 0;
     if (!this.parts.length) return;
@@ -204,10 +237,11 @@ const Reader = {
     speechSynthesis.cancel();
     const mine = ++this.session;
     const u = new SpeechSynthesisUtterance(this.parts[this.index]);
-    u.lang = 'it-IT';
-    const v = chosenVoice();
+    u.lang = { it: 'it-IT', en: 'en-GB', fr: 'fr-FR' }[this.lang] || 'it-IT';
+    const v = this.lang === 'it' ? chosenVoice() : foreignVoice(this.lang);
     if (v) { u.voice = v; u.lang = v.lang; }
-    u.rate = (v && /natural|neural|online|google/i.test(v.name) ? 1 : 0.92) * this.speed;
+    // Lingue straniere un po' più lente: è un ascolto per uno studente
+    u.rate = (v && /natural|neural|online|google/i.test(v.name) ? 1 : 0.92) * (this.lang === 'it' ? 1 : 0.9) * this.speed;
     u.onend = () => {
       if (mine !== this.session || !this.playing) return;
       if (this.index < this.parts.length - 1) { this.index++; this.speakCurrent(); }
@@ -270,16 +304,8 @@ document.addEventListener('click', e => {
   // 🔊 su un messaggio o un testo: legge quel blocco
   const r = e.target.closest('[data-read]');
   if (!r) return;
-  const box = r.dataset.read ? document.getElementById(r.dataset.read) : r.closest('.msg');
-  if (!box) return;
-  const copy = box.cloneNode(true);
-  copy.querySelectorAll('[data-read], button').forEach(n => n.remove());
-  // innerText conserva gli a capo solo se l'elemento è nella pagina: copia fuori schermo
-  copy.style.cssText = 'position:fixed;left:-10000px;top:0;width:600px;opacity:0;pointer-events:none';
-  document.body.append(copy);
-  const text = copy.innerText;
-  copy.remove();
-  Reader.play(text);
+  const box = r.dataset.read ? document.getElementById(r.dataset.read) : r.closest('.msg, .q');
+  if (box) Reader.play(blockText(box), r.dataset.lang || 'it');
 });
 document.addEventListener('keydown', e => {
   if (!Reader.parts.length || /input|textarea|select/i.test(e.target.tagName)) return;
@@ -360,6 +386,10 @@ $('#learnForm').addEventListener('submit', e => {
   });
 });
 
+$('#pracRead').addEventListener('click', e => {
+  Reader.play($$('#pracArea .q').map(blockText).join('\n'), e.currentTarget.dataset.lang || readingLang());
+});
+
 $('#learnReset').addEventListener('click', () => { learnHistory = []; $('#learnChat').innerHTML = ''; });
 
 /* ---------- ESERCITATI ---------- */
@@ -372,9 +402,13 @@ $('#pracStart').addEventListener('click', e => busy(e.currentTarget, async () =>
 
 function renderPractice(qs) {
   const area = $('#pracArea');
+  const lang = readingLang();
+  $('#pracRead').classList.toggle('hidden', !qs.length);
+  $('#pracRead').dataset.lang = lang;
   const scores = new Array(qs.length).fill(null);
   area.innerHTML = qs.map((q, i) => `
-    <div class="q" data-i="${i}">
+    <div class="q" data-i="${i}" id="pq${i}">
+      <button type="button" class="read-btn" data-read="pq${i}" data-lang="${lang}" aria-label="Leggi la domanda" title="Leggi la domanda e le risposte">🔊</button>
       <p><b>${i + 1}.</b> ${esc(q.q)}</p>
       ${q.type === 'mc'
         ? (q.options || []).map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')
@@ -432,10 +466,10 @@ function renderWritten(exam, minutes) {
   area.innerHTML = `
     <div class="timer" id="timer"></div>
     <div class="card"><h3>${esc(exam.title)}</h3><p>${esc(exam.instructions)}</p>
-      ${exam.text ? `<div class="reading" id="examReading">${esc(exam.text)}</div><button type="button" class="btn ghost small" data-read="examReading">🔊 Leggi il testo</button>` : ''}</div>
-    ${qs.map((q, i) => `<div class="q"><p><b>${i + 1}.</b> ${esc(q.q)}</p>
+      ${exam.text ? `<div class="reading" id="examReading">${esc(exam.text)}</div><button type="button" class="btn ghost small" data-read="examReading" data-lang="${readingLang()}">🔊 Leggi il testo</button>` : ''}</div>
+    ${qs.map((q, i) => `<div class="q"><button type="button" class="read-btn" data-read data-lang="${readingLang()}" aria-label="Leggi la domanda" title="Leggi la domanda e le risposte">🔊</button><p><b>${i + 1}.</b> ${esc(q.q)}</p>
       ${q.type === 'mc'
-        ? (q.options || []).map((o, j) => `<label class="check"><input type="radio" name="w${i}" value="${j}"> ${esc(o)}</label>`).join('')
+        ? (q.options || []).map((o, j) => `<label class="check opt-label">${'ABCDEF'[j] || j + 1}) <input type="radio" name="w${i}" value="${j}"> ${esc(o)}</label>`).join('')
         : `<textarea id="w${i}" rows="${qs.length === 1 ? 14 : 4}"></textarea>`}
     </div>`).join('')}
     <div class="row"><button class="btn primary" id="wSubmit">Consegna</button>

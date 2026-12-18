@@ -182,3 +182,6 @@ body:has(#tab-esame:not(.hidden) #examArea:not(:empty)) :is(.v-btn, .v-chat) { d
 .rd-btns button:hover { background: rgba(255,255,255,.22); }
 #rdToggle { background: #7b4fd6; }
 body:has(.reader:not(.hidden)) .v-btn { bottom: 150px; }
+.q { position: relative; }
+.q > .read-btn { float: right; margin: 0 0 6px 10px; }
+body:has(.reader:not(.hidden)) { padding-bottom: 150px; }
