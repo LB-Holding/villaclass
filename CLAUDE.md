@@ -4,6 +4,12 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 
 ## Stato (neueste oben)
 
+### 2026-12-18 – Pubblicato su scuola.bellanova-cosmetics.com, pubblicazione automatica
+- cPanel Git Version Control: `/home/oujnlxzw/repositories/villaclass` (clone HTTPS con token GitHub di sola lettura)
+- Cron ogni 5 minuti: `deploy/auto-pubblica.sh` → se c'è un commit nuovo su main: update + deploy (backup in ~/backups/); registro `~/logs/villaclass-auto.log`
+- Quindi: ogni push su main va online entro 5 minuti → provare prima in XAMPP; migrazioni SQL da importare PRIMA del push
+- `tools/pubblica.bat` non utilizzabile: Netsons non offre «Manage API Tokens»
+
 ### 2026-12-18 – Ambiente di prova locale in XAMPP
 - http://localhost/villaclass/ (copia di `public/` in `C:\xampp\htdocs\villaclass`), installer `_locale/installa.php`, simulatore AI `_locale/mock-ai.php`
 - DB locale `villaclass_local` (XAMPP MySQL), separato dal server; XAMPP con PHP 8.2.12: il codice non usa funzioni solo 8.3
