@@ -355,8 +355,9 @@ $('#tabs').addEventListener('click', e => {
   if (!b) return;
   $$('#tabs button').forEach(x => x.classList.toggle('active', x === b));
   $$('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + b.dataset.tab));
-  $('#contextBar').classList.toggle('hidden', b.dataset.tab === 'progressi');
+  $('#contextBar').classList.toggle('hidden', ['progressi', 'esercitazioni'].includes(b.dataset.tab));
   if (b.dataset.tab === 'progressi') loadProgress();
+  if (b.dataset.tab === 'esercitazioni') loadResources();
 });
 
 /* ---------- IMPARA ---------- */
@@ -665,6 +666,102 @@ async function loadProgress() {
         <b>${i.grade !== null ? (+i.grade).toLocaleString('it-IT') : '–'}</b></div>`).join('')}</div>`;
   } catch (e) { $('#progArea').innerHTML = `<div class="card error">${esc(e.message)}</div>`; }
 }
+
+/* ---------- Esercitazioni dei docenti (file HTML) ---------- */
+
+let resources = [];
+
+function resSubjects() {
+  const opts = SUBJECTS.map(x => `<option>${esc(x)}</option>`).join('');
+  $('#resSubject').innerHTML = opts;
+  $('#resSubject').value = $('#subject').value || SUBJECTS[0];
+}
+
+async function loadResources() {
+  try {
+    const r = await api('resources.php', { action: 'list' });
+    resources = r.items || [];
+    const used = [...new Set(resources.map(x => x.subject).filter(Boolean))];
+    const keep = $('#resFilter').value;
+    $('#resFilter').innerHTML = '<option value="">Tutte le materie</option>' + used.map(x => `<option>${esc(x)}</option>`).join('');
+    $('#resFilter').value = used.includes(keep) ? keep : '';
+    renderResources();
+  } catch (e) { toast(e.message); }
+}
+
+function renderResources() {
+  const f = $('#resFilter').value;
+  const items = resources.filter(x => !f || x.subject === f);
+  if (!items.length) {
+    $('#resList').innerHTML = `<p class="muted">${resources.length ? 'Nessuna esercitazione per questa materia.' : 'Ancora nessuna esercitazione: importa il primo file HTML del docente.'}</p>`;
+    return;
+  }
+  const groups = {};
+  items.forEach(x => (groups[x.subject || 'Altro'] ||= []).push(x));
+  $('#resList').innerHTML = Object.entries(groups).map(([subject, list]) => `
+    <div class="card"><h3>${esc(subject)}</h3>${list.map(x => `
+      <div class="list-item res-item">
+        <button class="res-open" type="button" data-open="${x.id}"><b>${esc(x.title)}</b><br>
+          <span class="muted small">${new Date(x.created_at.replace(' ', 'T')).toLocaleDateString('it-IT')} · ${Math.round(x.size / 1024)} KB</span></button>
+        <span class="res-actions">
+          <button class="btn primary small" type="button" data-open="${x.id}">Apri</button>
+          <button class="btn ghost small" type="button" data-rename="${x.id}">Rinomina</button>
+          <button class="btn ghost small" type="button" data-resdel="${x.id}">Elimina</button>
+        </span>
+      </div>`).join('')}</div>`).join('');
+}
+
+function openResource(id) {
+  const x = resources.find(r => r.id === id || r.id === String(id));
+  const url = `../api/resource_view.php?id=${encodeURIComponent(id)}`;
+  $('#resTitle').textContent = x ? x.title : 'Esercitazione';
+  $('#resNewTab').href = url;
+  $('#resFrame').src = url;
+  $('#resViewer').classList.remove('hidden');
+  $('#resViewer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('#resFilter').addEventListener('change', renderResources);
+$('#resClose').addEventListener('click', () => {
+  $('#resViewer').classList.add('hidden');
+  $('#resFrame').removeAttribute('src');
+  $('#resFrame').src = 'about:blank';
+});
+$('#resList').addEventListener('click', async e => {
+  const open = e.target.closest('[data-open]');
+  if (open) { openResource(open.dataset.open); return; }
+  const ren = e.target.closest('[data-rename]');
+  if (ren) {
+    const x = resources.find(r => String(r.id) === ren.dataset.rename);
+    const title = prompt('Nuovo titolo', x?.title || '');
+    if (title === null) return;
+    const subject = prompt('Materia', x?.subject || '') ?? x?.subject;
+    await api('resources.php', { action: 'rename', id: +ren.dataset.rename, title, subject }).catch(err => toast(err.message));
+    loadResources();
+    return;
+  }
+  const del = e.target.closest('[data-resdel]');
+  if (del && confirm('Eliminare questa esercitazione?')) {
+    await api('resources.php', { action: 'delete', id: +del.dataset.resdel }).catch(err => toast(err.message));
+    loadResources();
+  }
+});
+$('#resAdd').addEventListener('click', e => busy(e.currentTarget, async () => {
+  const files = [...$('#resFile').files];
+  if (!files.length) { toast('Scegli uno o più file HTML'); return; }
+  let ok = 0;
+  for (const file of files) {
+    if (file.size > 5 * 1024 * 1024) { toast(`${file.name}: troppo grande (max 5 MB)`); continue; }
+    const html = await file.text();
+    const title = (html.match(/<title[^>]*>([^<]{1,150})<\/title>/i)?.[1] || file.name.replace(/\.html?$/i, '')).trim();
+    await api('resources.php', { action: 'add', title, subject: $('#resSubject').value, html });
+    ok++;
+  }
+  $('#resFile').value = '';
+  $('#resMsg').textContent = ok ? `${ok} esercitazione/i importata/e.` : '';
+  await loadResources();
+}));
+resSubjects();
 
 /* ---------- Avvio ---------- */
 

@@ -185,3 +185,15 @@ body:has(.reader:not(.hidden)) .v-btn { bottom: 150px; }
 .q { position: relative; }
 .q > .read-btn { float: right; margin: 0 0 6px 10px; }
 body:has(.reader:not(.hidden)) { padding-bottom: 150px; }
+
+/* Esercitazioni dei docenti */
+.res-row { align-items: flex-end; flex-wrap: wrap; }
+.res-row .grow { flex: 1 1 240px; }
+.res-filter { margin: 8px 0; }
+.res-item { gap: 10px; }
+.res-open { flex: 1; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.res-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.res-viewer { margin-top: 12px; }
+.res-bar { align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.res-bar b { flex: 1; }
+#resFrame { width: 100%; height: 78vh; border: 1px solid var(--line); border-radius: 14px; background: #fff; }

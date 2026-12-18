@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/style.css?v=scuola-5">
+<link rel="stylesheet" href="assets/style.css?v=scuola-6">
 </head>
 <body>
 
@@ -28,6 +28,7 @@
     <button data-tab="esercitati">Esercitati</button>
     <button data-tab="esame">Esame</button>
     <button data-tab="materiale">Materiale</button>
+    <button data-tab="esercitazioni">Esercitazioni</button>
     <button data-tab="progressi">Progressi</button>
   </nav>
 
@@ -125,6 +126,32 @@
     <div id="matList"></div>
   </div>
 
+  <!-- ESERCITAZIONI DEI DOCENTI -->
+  <div class="tab hidden" id="tab-esercitazioni">
+    <div class="card" id="resImport">
+      <h3>Importa un'esercitazione del docente</h3>
+      <p class="muted small">File HTML preparati dai docenti (es. «Listening INVALSI»). Si aprono qui, in un riquadro protetto.</p>
+      <div class="row res-row">
+        <label>Materia <select id="resSubject"></select></label>
+        <label class="grow">File HTML <input type="file" id="resFile" accept=".html,.htm,text/html" multiple></label>
+        <button class="btn primary" id="resAdd" type="button">Importa</button>
+      </div>
+      <p id="resMsg" class="muted small"></p>
+    </div>
+    <div class="row res-filter">
+      <label>Mostra <select id="resFilter"><option value="">Tutte le materie</option></select></label>
+    </div>
+    <div id="resList"></div>
+    <div id="resViewer" class="res-viewer hidden">
+      <div class="row res-bar">
+        <b id="resTitle"></b>
+        <a class="btn ghost small" id="resNewTab" target="_blank" rel="noopener">Apri in una nuova scheda</a>
+        <button class="btn ghost small" id="resClose" type="button">Chiudi</button>
+      </div>
+      <iframe id="resFrame" title="Esercitazione" sandbox="allow-scripts allow-forms allow-modals allow-popups" allow="autoplay"></iframe>
+    </div>
+  </div>
+
   <!-- PROGRESSI -->
   <div class="tab hidden" id="tab-progressi">
     <div id="progArea"></div>
@@ -151,7 +178,7 @@
 </section>
 
 <div id="toast" class="toast hidden"></div>
-<script src="assets/app.js?v=scuola-7"></script>
+<script src="assets/app.js?v=scuola-8"></script>
 <script src="assets/chat.js?v=scuola-2"></script>
 </body>
 </html>
