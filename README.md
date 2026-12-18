@@ -25,6 +25,7 @@ sql/schema.sql          → schema completo (solo installazione nuova)
 sql/migrations/         → modifiche da importare sul DB esistente
 deploy/deploy.sh        → deploy sul server (backup, copia, .htaccess, pulizia)
 .cpanel.yml             → avvia deploy.sh da cPanel
+tools/xampp/            → installazione locale in XAMPP (non va sul server)
 docs/INSTALLAZIONE.md   → primo passaggio da Studio Esame a VillaClass e GitHub
 ```
 
@@ -35,10 +36,7 @@ docs/INSTALLAZIONE.md   → primo passaggio da Studio Esame a VillaClass e GitHu
 - Le modifiche al DB vanno in un nuovo file `sql/migrations/AAAA-MM-GG-descrizione.sql` e si importano a mano in phpMyAdmin prima del deploy.
 - Dopo ogni modifica a JS/CSS aumentare il parametro `?v=` negli `index.html` (cache del browser).
 
-## Prova in locale
+## Prova in locale (XAMPP)
 
-```
-cp public/api/config.sample.php public/api/config.php   # db locale, 'cookie_secure' => false
-cd public && php -S 127.0.0.1:8088
-```
-Serve MySQL/MariaDB con `sql/schema.sql` importato.
+Vedi `tools/xampp/LEGGIMI.md`: http://localhost/villaclass/, installazione con `_locale/installa.php`
+(database `villaclass_local`, AI simulata o chiave vera), aggiornamento con `tools/xampp/aggiorna-xampp.bat`.

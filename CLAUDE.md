@@ -4,6 +4,11 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 
 ## Stato (neueste oben)
 
+### 2026-12-18 – Ambiente di prova locale in XAMPP
+- http://localhost/villaclass/ (copia di `public/` in `C:\xampp\htdocs\villaclass`), installer `_locale/installa.php`, simulatore AI `_locale/mock-ai.php`
+- DB locale `villaclass_local` (XAMPP MySQL), separato dal server; XAMPP con PHP 8.2.12: il codice non usa funzioni solo 8.3
+- Aggiornare la copia locale: `tools/xampp/aggiorna-xampp.bat`
+
 ### 2026-12-18 – VillaClass sostituisce Studio Esame su scuola.bellanova-cosmetics.com (pronto, non pubblicato)
 - Decisioni LB: stesso indirizzo; account unico con agenda nel DB MySQL; solo account creati dal genitore; repo privato in LB-Holding con deploy da cPanel
 - Base: export ChatGPT v11 (identico alla versione PHP del 16.12) + Studio Esame v0.1 con fix formule; Laboratorio tolto
