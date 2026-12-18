@@ -315,3 +315,7 @@ body { font-size: 16px; }
 .account-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line); }
 #open-villa-account { flex: 0 0 auto; width: 32px; height: 32px; }
 #account-status:empty { display: none; }
+
+/* Import da screenshot */
+.import-shot { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.import-shot input { flex: 1 1 14rem; }

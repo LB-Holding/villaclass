@@ -251,3 +251,11 @@ Object.assign(words, {
   syncConflict: ["L’agenda è stata modificata su un altro dispositivo: ora vedi la versione più recente.", "Der Planer wurde auf einem anderen Gerät geändert: Du siehst jetzt die neueste Version.", "The planner was changed on another device: you're now seeing the latest version."],
   syncSignedOut: ["Sessione scaduta: accedi di nuovo.", "Sitzung abgelaufen: Bitte melde dich erneut an.", "Session expired: please sign in again."],
 });
+Object.assign(words, {
+  importShot: ["Oppure uno screenshot (Classroom, ClasseViva, diario)", "Oder ein Screenshot (Classroom, ClasseViva, Hausaufgabenheft)", "Or a screenshot (Classroom, ClasseViva, planner)"],
+  importShotRead: ["Leggi lo screenshot", "Screenshot auslesen", "Read screenshot"],
+  importShotPick: ["Scegli prima uno screenshot o una foto.", "Wähle zuerst einen Screenshot oder ein Foto.", "Choose a screenshot or photo first."],
+  importShotWorking: ["Leggo lo screenshot…", "Screenshot wird gelesen…", "Reading the screenshot…"],
+  importShotNone: ["Nello screenshot non ho trovato compiti o voti.", "Im Screenshot wurden keine Aufgaben oder Noten gefunden.", "No tasks or grades found in the screenshot."],
+  importShotDone: ["{count} righe lette: controllale qui sotto, poi importa.", "{count} Zeilen gelesen: unten prüfen, dann importieren.", "{count} lines read: check them below, then import."],
+});

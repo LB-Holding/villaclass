@@ -58,6 +58,13 @@ function readSchoolCsv(text) {
   if (rows.length > 500) throw new Error("limit");
   return rows.map((row) => {
     const get = (key, fallback) => row[header ? columns[key] : fallback]?.trim() ?? "";
+    // Senza intestazione: «Materia;7,5» è un voto (due colonne, la seconda è un numero 0–10)
+    const gradeRow = !header && row.length === 2 && /^\d{1,2}(?:[.,]\d{1,2})?$/.test(row[1].trim());
+    if (gradeRow) {
+      const grade = Number(row[1].trim().replace(",", "."));
+      const subject = row[0].trim();
+      return subject && grade >= 0 && grade <= 10 ? { grade, subject: subject.slice(0, 70) } : null;
+    }
     if (header && columns.grade >= 0 && columns.title < 0) {
       const subject = get("subject");
       const raw = get("grade");
@@ -151,6 +158,24 @@ function importIntoPlanner(rows, source, planner, classroomTasks) {
   return { tasks, grades, skipped };
 }
 
+function csvField(value) {
+  const text = String(value ?? "").replace(/[\r\n]+/g, " ").trim();
+  return /[;"]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+// Riduce la foto (max 1600 px, JPEG) prima dell'invio: più veloce e meno costosa da leggere.
+async function shrinkImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const url = canvas.toDataURL("image/jpeg", 0.85);
+  return { mime: "image/jpeg", data: url.slice(url.indexOf(",") + 1) };
+}
+
 function attachSchoolImport() {
   const dialog = $("#school-import");
   const form = $("#school-import-form");
@@ -165,6 +190,39 @@ function attachSchoolImport() {
       connections.close();
       dialog.showModal();
     });
+  });
+  // Screenshot → compiti e voti letti dall'AI (api/ai.php, azione read_tasks) → righe da controllare nel riquadro
+  const shot = $("#school-import-shot");
+  const read = $("#school-import-read");
+  read.addEventListener("click", async () => {
+    const image = shot.files[0];
+    if (!image) { feedback.textContent = t("importShotPick"); return; }
+    read.disabled = true;
+    feedback.textContent = t("importShotWorking");
+    try {
+      const { mime, data } = await shrinkImage(image);
+      const response = await fetch("api/ai.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ action: "read_tasks", mime, data, today: dateKey() }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "");
+      const lines = [
+        ...(result.tasks || []).map((task) => [task.title, task.date ? task.date.split("-").reverse().join(".") : "", task.subject].map(csvField).join(";")),
+        ...(result.grades || []).map((grade) => [grade.subject, String(grade.grade).replace(".", ",")].map(csvField).join(";")),
+      ];
+      if (!lines.length) { feedback.textContent = t("importShotNone"); return; }
+      const text = $("#school-import-text");
+      text.value = (text.value.trim() ? text.value.trim() + "\n" : "") + lines.join("\n");
+      shot.value = "";
+      feedback.textContent = t("importShotDone", { count: lines.length });
+    } catch (error) {
+      feedback.textContent = error.message || t("importInvalid");
+    } finally {
+      read.disabled = false;
+    }
   });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

@@ -15,7 +15,11 @@ $mc = ['type' => 'mc', 'q' => 'Quanto fa 3/4 + 1/4?', 'options' => ['1', '1/2', 
 $open = ['type' => 'open', 'q' => 'Spiega con parole tue che cos\'è una frazione.', 'model_answer' => 'Una parte di un intero diviso in parti uguali.'];
 
 if (str_contains($sys, 'ESCLUSIVAMENTE con un oggetto JSON')) {
-    if (str_contains($sys, 'Modalità ESERCITATI')) {
+    if (str_contains($sys, 'leggere uno screenshot')) {
+        $obj = ['tasks' => [['title' => '[Simulazione] Tastiera: libro A a pag.242', 'date' => date('Y-m-d', strtotime('+3 days')), 'subject' => 'Musica'],
+                            ['title' => '[Simulazione] Esercizi pag. 45', 'date' => '', 'subject' => 'Matematica']],
+                'grades' => [['subject' => 'Storia', 'grade' => 8]]];
+    } elseif (str_contains($sys, 'Modalità ESERCITATI')) {
         $obj = ['questions' => [$mc, $open, $mc]];
     } elseif (str_contains($sys, 'Valuta la risposta dello studente')) {
         $obj = ['score' => 7, 'correct' => true, 'feedback' => '[Simulazione] Risposta abbastanza corretta.'];

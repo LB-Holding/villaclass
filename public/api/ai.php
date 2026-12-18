@@ -177,6 +177,50 @@ switch ($in['action'] ?? '') {
             ['criteria' => $res['criteria'] ?? [], 'comment' => $res['comment'] ?? '']);
         out($res);
 
+    // ---------------- AGENDA: compiti e voti da uno screenshot ----------------
+    case 'read_tasks':
+        $mime = str($in['mime'] ?? '', 50);
+        $b64  = (string)($in['data'] ?? '');
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) || $b64 === '') {
+            fail('Carica uno screenshot o una foto (JPG, PNG o WEBP)');
+        }
+        if (strlen($b64) * 0.75 > $CFG['max_upload_mb'] * 1024 * 1024) {
+            fail('Immagine troppo grande (max ' . $CFG['max_upload_mb'] . ' MB)');
+        }
+        $today = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($in['today'] ?? '')) ? $in['today'] : date('Y-m-d');
+        $res = claudeJson($uid, [[
+            'role'    => 'user',
+            'content' => [
+                ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $mime, 'data' => $b64]],
+                ['type' => 'text', 'text' => 'Estrai i compiti e gli eventuali voti visibili in questa immagine.'],
+            ],
+        ]],
+            "Compito: leggere uno screenshot o una foto di Google Classroom, ClasseViva, del diario o della lavagna "
+            . "ed estrarre compiti con scadenza e voti. Oggi è $today: completa le date senza anno (es. «lun 21 dic») "
+            . "con l'anno giusto, scegliendo la data futura più vicina. Usa il formato AAAA-MM-GG; se una scadenza non è "
+            . "leggibile lascia la data vuota. La materia è il nome del corso o della materia (breve). Il titolo è il "
+            . "testo del compito, breve e fedele (max 120 caratteri). Voti solo se chiaramente indicati, in decimi (0–10). "
+            . "Non inventare nulla: se nell'immagine non ci sono compiti né voti restituisci liste vuote.\n"
+            . 'Formato: {"tasks":[{"title":"...","date":"AAAA-MM-GG","subject":"..."}],"grades":[{"subject":"...","grade":7.5}]}',
+            false, 2000);
+        $tasks = [];
+        foreach (array_slice(is_array($res['tasks'] ?? null) ? $res['tasks'] : [], 0, 100) as $t) {
+            $title = str($t['title'] ?? '', 120);
+            $date  = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($t['date'] ?? '')) ? $t['date'] : '';
+            if ($title !== '') {
+                $tasks[] = ['title' => $title, 'date' => $date, 'subject' => str($t['subject'] ?? '', 70)];
+            }
+        }
+        $grades = [];
+        foreach (array_slice(is_array($res['grades'] ?? null) ? $res['grades'] : [], 0, 100) as $g) {
+            $v = is_numeric($g['grade'] ?? null) ? (float)$g['grade'] : -1;
+            $subject = str($g['subject'] ?? '', 70);
+            if ($subject !== '' && $v >= 0 && $v <= 10) {
+                $grades[] = ['subject' => $subject, 'grade' => $v];
+            }
+        }
+        out(['tasks' => $tasks, 'grades' => $grades]);
+
     // ---------------- PROGRESSI ----------------
     case 'results':
         $st = db()->prepare("SELECT mode, subject, grade, details, created_at FROM results
