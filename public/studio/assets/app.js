@@ -144,9 +144,16 @@ function listen(onText, onEnd) {
     }
     onText(finalText.trim(), interim);
   };
-  rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Microfono: ' + e.error); };
+  const MIC_ERRORS = {
+    'not-allowed': 'Microfono bloccato: clicca il lucchetto accanto all\'indirizzo → Microfono → Consenti, poi ricarica la pagina.',
+    'service-not-allowed': 'Dettatura non consentita in questo browser/riquadro: prova «Apri in una nuova scheda» oppure Chrome.',
+    'audio-capture': 'Nessun microfono trovato: controlla che sia collegato e attivo in Windows (Impostazioni → Privacy → Microfono).',
+    'network': 'La dettatura di Chrome richiede internet: controlla la connessione.',
+    'language-not-supported': 'Lingua italiana non disponibile per la dettatura in questo browser.',
+  };
+  rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') toast(MIC_ERRORS[e.error] || 'Microfono: ' + e.error, 8000); };
   rec.onend = () => onEnd?.();
-  rec.start();
+  try { rec.start(); } catch (err) { toast('Microfono: ' + err.message, 8000); onEnd?.(); return () => {}; }
   return () => rec.stop();
 }
 
