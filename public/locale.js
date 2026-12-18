@@ -265,3 +265,12 @@ Object.assign(words, {
   gradeCount: ["{count} voti", "{count} Noten", "{count} grades"],
   gradeCountOne: ["1 voto", "1 Note", "1 grade"],
 });
+Object.assign(words, {
+  importShot: ["Oppure uno screenshot o un PDF (Classroom, ClasseViva, diario)", "Oder ein Screenshot oder PDF (Classroom, ClasseViva, Hausaufgabenheft)", "Or a screenshot or PDF (Classroom, ClasseViva, planner)"],
+  importShotLarge: ["File troppo grande (max 6 MB).", "Datei zu groß (max. 6 MB).", "File too large (max 6 MB)."],
+});
+Object.assign(words, {
+  importShot: ["Oppure uno screenshot o un PDF (Classroom, ClasseViva, diario) – anche con Ctrl+V", "Oder ein Screenshot oder PDF (Classroom, ClasseViva, Hausaufgabenheft) – auch mit Strg+V", "Or a screenshot or PDF (Classroom, ClasseViva, planner) – also with Ctrl+V"],
+  importShotPasted: ["Screenshot incollato, lo leggo…", "Screenshot eingefügt, wird gelesen…", "Screenshot pasted, reading…"],
+  importShotPick: ["Scegli uno screenshot o un PDF, oppure incollalo con Ctrl+V.", "Wähle einen Screenshot oder ein PDF oder füge ihn mit Strg+V ein.", "Choose a screenshot or PDF, or paste it with Ctrl+V."],
+});

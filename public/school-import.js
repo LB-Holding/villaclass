@@ -163,6 +163,13 @@ function csvField(value) {
   return /[;"]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
+async function readPdf(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { mime: "application/pdf", data: btoa(binary) };
+}
+
 // Riduce la foto (max 1600 px, JPEG) prima dell'invio: più veloce e meno costosa da leggere.
 async function shrinkImage(file) {
   const bitmap = await createImageBitmap(file);
@@ -170,7 +177,11 @@ async function shrinkImage(file) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+  // Sfondo bianco: le parti trasparenti dei PNG diventerebbero nere nel JPEG e il testo scuro sparirebbe
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close?.();
   const url = canvas.toDataURL("image/jpeg", 0.85);
   return { mime: "image/jpeg", data: url.slice(url.indexOf(",") + 1) };
@@ -194,13 +205,26 @@ function attachSchoolImport() {
   // Screenshot → compiti e voti letti dall'AI (api/ai.php, azione read_tasks) → righe da controllare nel riquadro
   const shot = $("#school-import-shot");
   const read = $("#school-import-read");
+  let pasted = null;
+  shot.addEventListener("change", () => { pasted = null; });
+  // Ctrl+V (o Incolla sul telefono) di uno screenshot nella finestra: lo legge subito
+  dialog.addEventListener("paste", (event) => {
+    const item = [...(event.clipboardData?.items || [])].find((entry) => entry.kind === "file" && entry.type.startsWith("image/"));
+    if (!item) return; // testo normale: lo incolla nel riquadro come sempre
+    event.preventDefault();
+    pasted = item.getAsFile();
+    shot.value = "";
+    feedback.textContent = t("importShotPasted");
+    read.click();
+  });
   read.addEventListener("click", async () => {
-    const image = shot.files[0];
+    const image = shot.files[0] || pasted;
     if (!image) { feedback.textContent = t("importShotPick"); return; }
     read.disabled = true;
     feedback.textContent = t("importShotWorking");
     try {
-      const { mime, data } = await shrinkImage(image);
+      if (image.size > 6 * 1024 * 1024) throw new Error(t("importShotLarge"));
+      const { mime, data } = image.type === "application/pdf" ? await readPdf(image) : await shrinkImage(image);
       const response = await fetch("api/ai.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -217,6 +241,7 @@ function attachSchoolImport() {
       const text = $("#school-import-text");
       text.value = (text.value.trim() ? text.value.trim() + "\n" : "") + lines.join("\n");
       shot.value = "";
+      pasted = null;
       feedback.textContent = t("importShotDone", { count: lines.length });
     } catch (error) {
       feedback.textContent = error.message || t("importInvalid");

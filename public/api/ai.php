@@ -181,8 +181,8 @@ switch ($in['action'] ?? '') {
     case 'read_tasks':
         $mime = str($in['mime'] ?? '', 50);
         $b64  = (string)($in['data'] ?? '');
-        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) || $b64 === '') {
-            fail('Carica uno screenshot o una foto (JPG, PNG o WEBP)');
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], true) || $b64 === '') {
+            fail('Carica uno screenshot, una foto o un PDF (JPG, PNG, WEBP o PDF)');
         }
         if (strlen($b64) * 0.75 > $CFG['max_upload_mb'] * 1024 * 1024) {
             fail('Immagine troppo grande (max ' . $CFG['max_upload_mb'] . ' MB)');
@@ -191,8 +191,10 @@ switch ($in['action'] ?? '') {
         $res = claudeJson($uid, [[
             'role'    => 'user',
             'content' => [
-                ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $mime, 'data' => $b64]],
-                ['type' => 'text', 'text' => 'Estrai i compiti e gli eventuali voti visibili in questa immagine.'],
+                $mime === 'application/pdf'
+                    ? ['type' => 'document', 'source' => ['type' => 'base64', 'media_type' => 'application/pdf', 'data' => $b64]]
+                    : ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $mime, 'data' => $b64]],
+                ['type' => 'text', 'text' => 'Estrai i compiti e gli eventuali voti visibili in questo documento.'],
             ],
         ]],
             "Compito: leggere uno screenshot o una foto di Google Classroom, ClasseViva, del diario o della lavagna "

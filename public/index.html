@@ -11,11 +11,11 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="style.css?v=scuola-4">
-  <script src="locale.js?v=scuola-4" defer></script>
+  <script src="locale.js?v=scuola-6" defer></script>
   <script src="school-config.js" defer></script>
   <script src="school.js" defer></script>
   <script src="villa.js?v=scuola-1" defer></script>
-  <script src="school-import.js?v=scuola-3" defer></script>
+  <script src="school-import.js?v=scuola-6" defer></script>
   <script src="platform-tools.js" defer></script>
   <script src="account.js?v=scuola-1" defer></script>
   <script src="app.js?v=scuola-4" defer></script>
@@ -222,7 +222,7 @@
     <form id="school-import-form">
       <label for="school-import-file" data-t="importFile">File ICS o CSV</label><input id="school-import-file" type="file" accept=".ics,.csv,text/calendar,text/csv">
       <label for="school-import-shot" data-t="importShot">Oppure uno screenshot (Classroom, ClasseViva, diario)</label>
-      <div class="import-shot"><input id="school-import-shot" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" class="button button-secondary" id="school-import-read" data-t="importShotRead">Leggi lo screenshot</button></div>
+      <div class="import-shot"><input id="school-import-shot" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><button type="button" class="button button-secondary" id="school-import-read" data-t="importShotRead">Leggi lo screenshot</button></div>
       <label for="school-import-text" data-t="importPaste">Oppure incolla i dati</label><textarea id="school-import-text" rows="4" maxlength="200000"></textarea>
       <p id="school-import-result" role="status"></p>
       <div class="dialog-actions"><button type="submit" class="button button-primary" data-t="importSchool">Importa nel piano</button></div>
