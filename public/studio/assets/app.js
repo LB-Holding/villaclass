@@ -779,7 +779,7 @@ $('#resAdd').addEventListener('click', e => busy(e.currentTarget, async () => {
   for (const file of files) {
     if (file.size > 5 * 1024 * 1024) { toast(`${file.name}: troppo grande (max 5 MB)`); continue; }
     const html = await file.text();
-    const title = (html.match(/<title[^>]*>([^<]{1,150})<\/title>/i)?.[1] || file.name.replace(/\.html?$/i, '')).trim();
+    const title = file.name.replace(/\.html?$/i, '').trim() || 'Esercitazione';
     await api('resources.php', { action: 'add', title, subject: $('#resSubject').value, html });
     ok++;
   }

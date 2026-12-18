@@ -165,8 +165,12 @@ switch ($in['action'] ?? '') {
             if (!mb_check_encoding($html, 'UTF-8')) {
                 $html = mb_convert_encoding($html, 'UTF-8', 'ISO-8859-1');
             }
+            // Nome del file dal link (es. …/Listening_INVALSI.html); se manca, il titolo della pagina
+            $file = rawurldecode(basename((string)parse_url($url, PHP_URL_PATH)));
             preg_match('~<title[^>]*>([^<]{1,150})</title>~i', $html, $m);
-            $title = str($in['title'] ?? '', 150) ?: (isset($m[1]) ? trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '') ?: $host;
+            $title = str($in['title'] ?? '', 150)
+                ?: (preg_match('~\.html?$~i', $file) ? preg_replace('~\.html?$~i', '', $file) : '')
+                ?: (isset($m[1]) ? trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '') ?: $host;
             db()->prepare('INSERT INTO resources (user_id, subject, title, url, html) VALUES (?, ?, ?, ?, ?)')
                 ->execute([$uid, $subject, mb_substr($title, 0, 150), $url, $html]);
             out(['ok' => true, 'id' => (int)db()->lastInsertId(), 'kind' => 'html']);
