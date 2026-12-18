@@ -9,6 +9,7 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 - Cron ogni 5 minuti: `deploy/auto-pubblica.sh` → se c'è un commit nuovo su main: update + deploy (backup in ~/backups/); registro `~/logs/villaclass-auto.log`
 - Quindi: ogni push su main va online entro 5 minuti → provare prima in XAMPP; migrazioni SQL da importare PRIMA del push
 - `tools/pubblica.bat` non utilizzabile: Netsons non offre «Manage API Tokens»
+- Prima pubblicazione automatica di prova: 18.12.2026 sera
 
 ### 2026-12-18 – Ambiente di prova locale in XAMPP
 - http://localhost/villaclass/ (copia di `public/` in `C:\xampp\htdocs\villaclass`), installer `_locale/installa.php`, simulatore AI `_locale/mock-ai.php`
