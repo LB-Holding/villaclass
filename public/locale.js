@@ -297,3 +297,7 @@ Object.assign(words, {
   usersError_self: ["Non puoi disattivare il tuo account.", "Du kannst dein eigenes Konto nicht deaktivieren.", "You can’t disable your own account."],
   usersError_forbidden: ["Solo l’amministratore può gestire gli utenti.", "Nur der Administrator kann Benutzer verwalten.", "Only the administrator can manage users."],
 });
+Object.assign(words, {
+  aiNotice: ["Villa AI è un’intelligenza artificiale e può sbagliare: controlla sempre le cose importanti.", "Villa AI ist eine künstliche Intelligenz und kann Fehler machen: Prüfe Wichtiges immer nach.", "Villa AI is artificial intelligence and can make mistakes: always check important things."],
+  privacyLink: ["Privacy e AI", "Datenschutz und KI", "Privacy and AI"],
+});

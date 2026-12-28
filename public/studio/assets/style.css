@@ -205,3 +205,5 @@ body:has(.reader:not(.hidden)) { padding-bottom: 150px; }
 .tr-head .muted { flex: 1; }
 .tr-dialog textarea { width: 100%; margin: 6px 0 10px; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); box-sizing: border-box; }
 .tr-out { margin-top: 12px; white-space: normal; max-height: 45vh; overflow: auto; }
+.ai-notice { max-width: 720px; margin: 24px auto; padding: 0 90px 0 16px; text-align: center; }
+.v-note { margin: 0; padding: 8px 14px 0; font-size: .78rem; }

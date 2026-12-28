@@ -4,6 +4,12 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 
 ## Stato (neueste oben)
 
+### 2026-12-28 – Avviso AI e pagina privacy (ramo `avviso-ai-privacy`, da approvare da LB)
+- Decisione LB: sito solo per il figlio e pochi account creati dall'amministratore; niente registrazione libera
+- `public/privacy.html` (it/de/en, statica); link e avviso «Villa AI può sbagliare» in agenda, finestra di accesso, Villa Studio e chat
+- Se cambiano i dati salvati o i servizi esterni, aggiornare `privacy.html` in tutte e tre le lingue
+- «Appunti e foto» dell'agenda usa l'OCR sul dispositivo (villa.js); le foto in Villa Studio → Materiale vanno invece ad Anthropic
+
 ### 2026-12-28 – Villa Studio in it/de/en, contenuti AI nella lingua scelta, gestione utenti
 - Decisione LB: anche spiegazioni, esercizi ed esami dell'AI seguono la lingua dell'app. Eccezioni (`langRule()` in `api/claude.php`): testi delle lingue straniere e testi della materia/prova di Italiano restano nella loro lingua
 - Lingua predefinita per utente, applicata all'accesso; il menu lingua la aggiorna. Tabella `user_settings` (si crea da sola; separata da `users`, condivisa con Ryan AI)

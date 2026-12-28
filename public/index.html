@@ -10,8 +10,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/favicon.svg">
-  <link rel="stylesheet" href="style.css?v=scuola-5">
-  <script src="locale.js?v=scuola-7" defer></script>
+  <link rel="stylesheet" href="style.css?v=scuola-6">
+  <script src="locale.js?v=scuola-8" defer></script>
   <script src="school-config.js" defer></script>
   <script src="school.js" defer></script>
   <script src="villa.js?v=scuola-1" defer></script>
@@ -160,7 +160,7 @@
         </section>
       </aside>
     </div>
-    <footer><span data-t="localOnly">Compiti, voti e impostazioni sono salvati nel tuo account e li ritrovi su ogni dispositivo.</span></footer>
+    <footer><span data-t="localOnly">Compiti, voti e impostazioni sono salvati nel tuo account e li ritrovi su ogni dispositivo.</span><br><span data-t="aiNotice">Villa AI è un’intelligenza artificiale e può sbagliare: controlla sempre le cose importanti.</span> <a id="privacy-link" href="privacy.html" data-t="privacyLink">Privacy e AI</a></footer>
   </main>
 
   <dialog id="account-dialog" aria-labelledby="account-heading">
@@ -183,6 +183,7 @@
         <button type="submit" class="button button-primary" id="account-submit" data-t="accountLogin">Accedi</button>
       </div>
     </form>
+    <p class="muted"><a class="text-link" href="privacy.html" data-t="privacyLink">Privacy e AI</a></p>
     <p id="account-status" role="status"></p>
     <div class="dialog-actions"><button type="button" class="button button-secondary" id="open-users" data-t="usersManage" hidden>Gestisci utenti</button><button type="button" class="button button-secondary" id="account-sign-out" data-t="accountSignOut" hidden>Esci</button></div>
   </dialog>

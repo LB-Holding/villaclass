@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/style.css?v=scuola-8">
+<link rel="stylesheet" href="assets/style.css?v=scuola-9">
 </head>
 <body>
 
@@ -178,11 +178,14 @@
     <button class="v-close" type="button" id="vClose" data-t-aria-label aria-label="Chiudi la chat">✕</button>
   </header>
   <div class="v-log" id="vLog" role="log" aria-live="polite"></div>
+  <p class="v-note muted" data-t>Sono un'AI, non una persona. Posso sbagliare. Non scrivere dati personali.</p>
   <form id="vForm">
     <input id="vInput" data-t-placeholder placeholder="Scrivi a Villa AI…" data-t-aria-label aria-label="Il tuo messaggio" maxlength="3000" autocomplete="off">
     <button class="btn primary" type="submit" data-t>Invia</button>
   </form>
 </section>
+
+<p class="ai-notice muted small"><span data-t>Villa AI è un'intelligenza artificiale e può sbagliare: controlla sempre le cose importanti.</span> <a href="../privacy.html" target="_blank" rel="noopener" data-t>Privacy e AI</a></p>
 
 <div id="toast" class="toast hidden"></div>
 <dialog id="trDialog" class="tr-dialog">
@@ -193,7 +196,7 @@
     <button class="btn ghost small" type="button" id="trRead" data-t-title title="Ascolta il testo originale" data-t>🔊 Originale</button></div>
   <div id="trOut" class="tr-out"></div>
 </dialog>
-<script src="assets/i18n.js?v=scuola-1"></script>
+<script src="assets/i18n.js?v=scuola-2"></script>
 <script src="assets/app.js?v=scuola-13"></script>
 <script src="assets/chat.js?v=scuola-4"></script>
 </body>

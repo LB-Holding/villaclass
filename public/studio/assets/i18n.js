@@ -10,6 +10,10 @@
 'use strict';
 
 const DICT = {
+  // Avviso AI
+  'Villa AI è un\'intelligenza artificiale e può sbagliare: controlla sempre le cose importanti.': ['Villa AI ist eine künstliche Intelligenz und kann Fehler machen: Prüfe Wichtiges immer nach.', 'Villa AI is artificial intelligence and can make mistakes: always check important things.'],
+  'Privacy e AI': ['Datenschutz und KI', 'Privacy and AI'],
+  'Sono un\'AI, non una persona. Posso sbagliare. Non scrivere dati personali.': ['Ich bin eine KI, kein Mensch. Ich kann Fehler machen. Schreib keine persönlichen Daten.', 'I am an AI, not a person. I can make mistakes. Do not share personal data.'],
   // Schede e contesto
   'Preparati all\'esame di terza media': ['Bereite dich auf die Abschlussprüfung der Mittelschule vor', 'Prepare for your middle school final exam'],
   'Impara': ['Lernen', 'Learn'],

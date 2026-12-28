@@ -338,3 +338,12 @@ body { font-size: 16px; }
 .user-row.is-inactive strong { color: var(--muted); text-decoration: line-through; }
 #user-active-row:not([hidden]) { display: flex; align-items: center; gap: 8px; }
 #user-active { width: auto; }
+footer a, .text-link { color: var(--purple-deep); text-decoration: underline; }
+.legal { max-width: 760px; margin-inline: auto; padding: 24px 20px 48px; font-size: 16px; }
+.legal a { color: var(--purple-deep); text-decoration: underline; }
+.legal nav { display: flex; gap: 16px; margin-top: 16px; }
+.legal section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.legal h1 { font-size: 28px; margin-bottom: 12px; }
+.legal h2 { font-size: 19px; margin: 22px 0 6px; }
+.legal ul { margin: 6px 0; padding-left: 22px; }
+.legal li { margin-bottom: 6px; }
