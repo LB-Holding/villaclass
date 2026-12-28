@@ -29,6 +29,7 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 - Frontend vanilla JS, nessun build. VillaClass = radice di `public/`; Villa Studio = `public/studio/` (chiama `../api/`).
 - Sessione PHP unica (cookie path `/`, SameSite Strict). Senza sessione: VillaClass mostra «Accedi», Villa Studio rimanda alla radice.
 - Agenda: `app.js` tiene lo stato in memoria + copia in localStorage (`villaclass:agenda:<id>`), salva sul server 400 ms dopo ogni modifica; al ritorno sulla scheda ricarica dal server.
+- Simboli matematici: `studio/assets/math.js` + `math.css` aggiungono il pulsante «√x» ai campi elencati in `FIELDS` (testo semplice, mai LaTeX); etichette it/de/en nello stesso file.
 - AI: `api/claude.php`, solo ambito «school», limite `daily_ai_calls` per utente, consumi in `usage_daily`.
 - DB condiviso con Ryan AI (tabelle `ai_*` e `users`): non toccare quelle tabelle.
 
