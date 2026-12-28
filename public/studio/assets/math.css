@@ -1,0 +1,19 @@
+/* Tastiera di simboli matematici (math.js) */
+.math-btn { padding: 10px 12px; white-space: nowrap; flex: none; }
+.math-btn[aria-expanded="true"] { background: var(--accent); color: #fff; }
+.math-row { display: flex; margin: 6px 0; }
+.oral-live .math-row { justify-content: center; }
+.math-panel { margin: 8px 0; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); text-align: left; }
+.math-panel p { margin: 10px 0 4px; }
+.math-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.math-key { min-height: 44px; padding: 0 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card2); color: var(--text);
+  font: inherit; font-size: 1.1rem; white-space: nowrap; cursor: pointer; }
+.math-key:hover { background: var(--tint); }
+.math-more { margin-top: 10px; }
+/* Barre di chat: pannello su una riga propria, sopra il campo */
+.composer:has(.math-panel), .v-chat form:has(.math-panel) { flex-wrap: wrap; }
+.composer:has(.math-panel) input, .v-chat form:has(.math-panel) input { flex: 1 1 0; width: auto; min-width: 0; }
+.composer .math-panel, .v-chat form .math-panel { flex: 0 0 100%; margin: 0; max-height: 45dvh; overflow-y: auto; }
+@media (max-width: 480px) { .composer:has(.math-panel) input { flex-basis: 100%; } }
+/* Il pulsante della chat non deve coprire i simboli */
+@media (max-width: 1159px) { body:has(.math-panel) .v-btn { display: none; } }
