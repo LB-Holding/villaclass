@@ -35,6 +35,7 @@ function attachAccounts() {
   const closeButton = dialog.querySelector("[data-close]");
   let busy = false;
   let revision = 0;
+  let pickedLanguage = ""; // scelta nella finestra di accesso: vale più della lingua predefinita
 
   function setMode() {
     const signedIn = Boolean(activeAccount);
@@ -99,7 +100,8 @@ function attachAccounts() {
     if (!dialog.open) dialog.showModal();
   }
 
-  $("#account-language").addEventListener("change", () => {
+  $("#account-language").addEventListener("change", (event) => {
+    pickedLanguage = event.target.value;
     $("#account-heading").textContent = t("accountLogin");
   });
   $("#open-villa-account").addEventListener("click", openAccount);
@@ -122,6 +124,8 @@ function attachAccounts() {
       setBusy(false);
       status.textContent = "";
       await updateAccount(account);
+      if (activeAccount && pickedLanguage && pickedLanguage !== activeAccount.language) chooseLanguage(pickedLanguage);
+      pickedLanguage = "";
       broadcast();
       if (account && dialog.open) dialog.close();
     } catch (error) {

@@ -4,6 +4,12 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 
 ## Stato (neueste oben)
 
+### 2026-12-28 – Selettore della lingua dentro Villa Studio
+- Menu «Lingua dell'app» sopra le schede (`#appLangSel`, i18n.js): scrive `villaclass:lang` (VillaClass si aggiorna con l'evento storage) e salva con `set_language`
+- La lingua scelta nella finestra di accesso ora vale più di quella predefinita e la sostituisce (prima veniva ignorata)
+- La lingua dell'account (`user_settings`) vale sempre più di quella salvata nell'agenda
+- Provato con PHP 8.3 + MariaDB + Chrome; decisione LB: `villaclass.bellanova-cosmetics.com` reindirizza a scuola (302, cPanel)
+
 ### 2026-12-28 – Villa Studio in it/de/en, contenuti AI nella lingua scelta, gestione utenti
 - Decisione LB: anche spiegazioni, esercizi ed esami dell'AI seguono la lingua dell'app. Eccezioni (`langRule()` in `api/claude.php`): testi delle lingue straniere e testi della materia/prova di Italiano restano nella loro lingua
 - Lingua predefinita per utente, applicata all'accesso; il menu lingua la aggiorna. Tabella `user_settings` (si crea da sola; separata da `users`, condivisa con Ryan AI)

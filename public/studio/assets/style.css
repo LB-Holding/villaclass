@@ -205,3 +205,5 @@ body:has(.reader:not(.hidden)) { padding-bottom: 150px; }
 .tr-head .muted { flex: 1; }
 .tr-dialog textarea { width: 100%; margin: 6px 0 10px; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); box-sizing: border-box; }
 .tr-out { margin-top: 12px; white-space: normal; max-height: 45vh; overflow: auto; }
+.lang-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 4px 0; color: var(--muted); font-size: .85rem; }
+.lang-bar select { width: auto; margin: 0; }

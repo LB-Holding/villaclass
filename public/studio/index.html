@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/style.css?v=scuola-8">
+<link rel="stylesheet" href="assets/style.css?v=scuola-9">
 </head>
 <body>
 
@@ -24,6 +24,11 @@
       <p data-t>Preparati all'esame di terza media</p>
     </div>
   </header>
+
+  <div class="lang-bar">
+    <label for="appLangSel" data-t>Lingua dell'app</label>
+    <select id="appLangSel"><option value="it" lang="it">Italiano</option><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select>
+  </div>
 
   <nav class="tabs" id="tabs">
     <button data-tab="impara" class="active" data-t>Impara</button>
@@ -193,7 +198,7 @@
     <button class="btn ghost small" type="button" id="trRead" data-t-title title="Ascolta il testo originale" data-t>🔊 Originale</button></div>
   <div id="trOut" class="tr-out"></div>
 </dialog>
-<script src="assets/i18n.js?v=scuola-1"></script>
+<script src="assets/i18n.js?v=scuola-2"></script>
 <script src="assets/app.js?v=scuola-13"></script>
 <script src="assets/chat.js?v=scuola-4"></script>
 </body>

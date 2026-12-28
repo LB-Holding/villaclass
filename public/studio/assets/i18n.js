@@ -11,6 +11,8 @@
 
 const DICT = {
   // Schede e contesto
+  'Lingua dell\'app': ['Sprache der App', 'App language'],
+  'Lingua non salvata: riprova.': ['Sprache nicht gespeichert: Versuch es noch einmal.', 'Language not saved: please try again.'],
   'Preparati all\'esame di terza media': ['Bereite dich auf die Abschlussprüfung der Mittelschule vor', 'Prepare for your middle school final exam'],
   'Impara': ['Lernen', 'Learn'],
   'Esercitati': ['Üben', 'Practise'],
@@ -264,6 +266,8 @@ const ta = (name, text) => `${name}="${attrEsc(T(text))}" data-t-${name}="${attr
 /** Traduce tutti gli elementi marcati; la prima volta memorizza il testo italiano. */
 function translatePage(root = document) {
   document.documentElement.lang = currentLang;
+  const select = document.getElementById('appLangSel');
+  if (select) select.value = currentLang;
   root.querySelectorAll('[data-t]').forEach(el => {
     if (!el.dataset.t) el.dataset.t = el.textContent.trim();
     el.textContent = T(el.dataset.t);
@@ -277,10 +281,21 @@ function translatePage(root = document) {
   }
 }
 
-translatePage();
-window.addEventListener('storage', e => {
-  if (e.key !== LANG_KEY || detectLang() === currentLang) return;
-  currentLang = detectLang();
+function applyLang(lang) {
+  currentLang = lang;
   translatePage();
   document.dispatchEvent(new Event('villa:lang'));
+}
+
+translatePage();
+window.addEventListener('storage', e => {
+  if (e.key === LANG_KEY && detectLang() !== currentLang) applyLang(detectLang());
+});
+// Cambio di lingua da Villa Studio: localStorage aggiorna VillaClass, set_language la lingua dell'account.
+document.getElementById('appLangSel').addEventListener('change', async e => {
+  const language = e.target.value;
+  try { localStorage.setItem(LANG_KEY, language); } catch { /* storage disattivato */ }
+  applyLang(language);
+  try { await api('auth.php', { action: 'set_language', language }); }
+  catch { toast(T('Lingua non salvata: riprova.')); }
 });

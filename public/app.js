@@ -90,7 +90,8 @@ function cacheState() {
 
 function adoptServerState(data, account) {
   serverRevision = data.revision;
-  state = { ...data.state, name: account.name };
+  // La lingua è quella dell'account, non quella (forse vecchia) salvata nell'agenda.
+  state = { ...data.state, name: account.name, language: account.language || data.state.language };
   remoteTasks = Array.isArray(state.classroomTasks) ? state.classroomTasks : [];
   cacheState();
   translate();
@@ -816,9 +817,15 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("hashchange", updateNavigation);
 window.addEventListener("storage", (event) => {
+  // Lingua cambiata in Villa Studio (che la salva già nell'account) o in un'altra scheda.
+  if (event.key === languageKey && Object.hasOwn(languages, event.newValue ?? "") && event.newValue !== state.language) {
+    state.language = event.newValue;
+    if (activeAccount) activeAccount.language = event.newValue;
+    translate();
+  }
   if (stateKey && event.key === stateKey) {
     state = readState();
-    if (activeAccount) activeAccount.language = state.language;
+    if (activeAccount?.language) state.language = activeAccount.language;
     remoteTasks = Array.isArray(state.classroomTasks) ? state.classroomTasks : [];
     translate();
   }
