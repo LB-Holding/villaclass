@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/style.css?v=scuola-7">
+<link rel="stylesheet" href="assets/style.css?v=scuola-8">
 </head>
 <body>
 
@@ -21,29 +21,29 @@
     <img src="assets/icon.svg" alt="" width="44" height="44">
     <div>
       <h1>Villa Studio</h1>
-      <p>Preparati all'esame di terza media</p>
+      <p data-t>Preparati all'esame di terza media</p>
     </div>
   </header>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="impara" class="active">Impara</button>
-    <button data-tab="esercitati">Esercitati</button>
-    <button data-tab="esame">Esame</button>
-    <button data-tab="materiale">Materiale</button>
-    <button data-tab="esercitazioni">Esercitazioni</button>
-    <button data-tab="progressi">Progressi</button>
+    <button data-tab="impara" class="active" data-t>Impara</button>
+    <button data-tab="esercitati" data-t>Esercitati</button>
+    <button data-tab="esame" data-t>Esame</button>
+    <button data-tab="materiale" data-t>Materiale</button>
+    <button data-tab="esercitazioni" data-t>Esercitazioni</button>
+    <button data-tab="progressi" data-t>Progressi</button>
   </nav>
 
   <!-- Barra contesto comune -->
   <div class="context card" id="contextBar">
-    <label>Materia
+    <label><span data-t>Materia</span>
       <select id="subject"></select>
     </label>
-    <label>Argomento
-      <input id="topic" placeholder="es. Prima guerra mondiale, i vulcani, il Past Simple…">
+    <label><span data-t>Argomento</span>
+      <input id="topic" data-t-placeholder placeholder="es. Prima guerra mondiale, i vulcani, il Past Simple…">
     </label>
-    <label>Materiale
-      <select id="material"><option value="0">— nessuno —</option></select>
+    <label><span data-t>Materiale</span>
+      <select id="material"><option value="0" data-t>— nessuno —</option></select>
     </label>
   </div>
 
@@ -51,21 +51,21 @@
   <div class="tab" id="tab-impara">
     <div class="chat" id="learnChat"></div>
     <form class="composer" id="learnForm">
-      <input id="learnInput" placeholder="Fai una domanda o lascia vuoto per la spiegazione…">
-      <button class="btn mic" type="button" data-mic="learnInput" title="Detta">🎤</button>
-      <button class="btn primary" type="submit">Invia</button>
+      <input id="learnInput" data-t-placeholder placeholder="Fai una domanda o lascia vuoto per la spiegazione…">
+      <button class="btn mic" type="button" data-mic="learnInput" data-t-title title="Detta">🎤</button>
+      <button class="btn primary" type="submit" data-t>Invia</button>
     </form>
-    <button class="btn ghost small" id="learnReset">Nuova spiegazione</button>
+    <button class="btn ghost small" id="learnReset" data-t>Nuova spiegazione</button>
   </div>
 
   <!-- ESERCITATI -->
   <div class="tab hidden" id="tab-esercitati">
     <div class="row">
-      <label>Numero esercizi
+      <label><span data-t>Numero esercizi</span>
         <select id="pracCount"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
       </label>
-      <button class="btn primary" id="pracStart">Genera esercizi</button>
-      <button class="btn ghost hidden" id="pracRead" type="button">🔊 Leggi tutti gli esercizi</button>
+      <button class="btn primary" id="pracStart" data-t>Genera esercizi</button>
+      <button class="btn ghost hidden" id="pracRead" type="button" data-t>🔊 Leggi tutti gli esercizi</button>
     </div>
     <div id="pracArea"></div>
   </div>
@@ -75,38 +75,38 @@
     <div id="examChooser" class="grid2">
       <div class="card choice">
         <div class="ico">⏱️</div>
-        <h3>Simulazione di esame scritto</h3>
-        <p class="muted">Rispondi alle domande e ottieni un voto.</p>
-        <label>Tipo di prova
+        <h3 data-t>Simulazione di esame scritto</h3>
+        <p class="muted" data-t>Rispondi alle domande e ottieni un voto.</p>
+        <label><span data-t>Tipo di prova</span>
           <select id="wKind">
-            <option value="misto">Verifica sulla materia scelta</option>
-            <option value="italiano">Prova di italiano</option>
-            <option value="matematica">Prova di matematica</option>
-            <option value="lingue">Prova di lingua straniera</option>
+            <option value="misto" data-t>Verifica sulla materia scelta</option>
+            <option value="italiano" data-t>Prova di italiano</option>
+            <option value="matematica" data-t>Prova di matematica</option>
+            <option value="lingue" data-t>Prova di lingua straniera</option>
           </select>
         </label>
-        <label id="wLangWrap" class="hidden">Lingua
-          <select id="wLang"><option>inglese</option><option>francese</option><option>spagnolo</option><option>tedesco</option></select>
+        <label id="wLangWrap" class="hidden"><span data-t>Lingua</span>
+          <select id="wLang"><option value="inglese" data-t>inglese</option><option value="francese" data-t>francese</option><option value="spagnolo" data-t>spagnolo</option><option value="tedesco" data-t>tedesco</option></select>
         </label>
-        <label>Tempo (minuti)
+        <label><span data-t>Tempo (minuti)</span>
           <select id="wMinutes"><option>20</option><option selected>45</option><option>90</option><option>180</option></select>
         </label>
-        <button class="btn primary" id="wStart">Imposta esame scritto</button>
+        <button class="btn primary" id="wStart" data-t>Imposta esame scritto</button>
       </div>
       <div class="card choice">
         <div class="ico">🗣️</div>
-        <h3>Simulazione di esame orale</h3>
-        <p class="muted">Parla con la commissione virtuale e ricevi un voto.</p>
-        <label>Il tuo percorso / argomento di partenza
-          <input id="oPath" placeholder="es. La libertà: Resistenza, Ungaretti, diritti…">
+        <h3 data-t>Simulazione di esame orale</h3>
+        <p class="muted" data-t>Parla con la commissione virtuale e ricevi un voto.</p>
+        <label><span data-t>Il tuo percorso / argomento di partenza</span>
+          <input id="oPath" data-t-placeholder placeholder="es. La libertà: Resistenza, Ungaretti, diritti…">
         </label>
-        <label class="check"><input type="checkbox" id="oVoice" checked> Leggi le domande ad alta voce</label>
-        <label>Voce
-          <span class="row voice-row"><select id="oVoiceName"><option value="">Voce predefinita</option></select>
-          <button class="btn ghost small" type="button" id="oVoiceTest">▶ Prova</button></span>
+        <label class="check"><input type="checkbox" id="oVoice" checked> <span data-t>Leggi le domande ad alta voce</span></label>
+        <label><span data-t>Voce</span>
+          <span class="row voice-row"><select id="oVoiceName"><option value="" data-t>Voce predefinita</option></select>
+          <button class="btn ghost small" type="button" id="oVoiceTest" data-t>▶ Prova</button></span>
         </label>
-        <p class="muted small">★ = voce naturale. Le più belle sono in Microsoft Edge («Elsa/Isabella/Diego Online (Natural)») e in Chrome («Google italiano»).</p>
-        <button class="btn primary" id="oStart">Imposta esame orale</button>
+        <p class="muted small" data-t>★ = voce naturale. Le più belle sono in Microsoft Edge («Elsa/Isabella/Diego Online (Natural)») e in Chrome («Google italiano»).</p>
+        <button class="btn primary" id="oStart" data-t>Imposta esame orale</button>
       </div>
     </div>
     <div id="examArea"></div>
@@ -115,14 +115,14 @@
   <!-- MATERIALE -->
   <div class="tab hidden" id="tab-materiale">
     <div class="card">
-      <h3>Aggiungi materiale per la materia selezionata</h3>
-      <label>Titolo<input id="matTitle" placeholder="es. Storia pag. 120-125"></label>
-      <label>Foto del libro o PDF
+      <h3 data-t>Aggiungi materiale per la materia selezionata</h3>
+      <label><span data-t>Titolo</span><input id="matTitle" data-t-placeholder placeholder="es. Storia pag. 120-125"></label>
+      <label><span data-t>Foto del libro o PDF</span>
         <input type="file" id="matFile" accept="image/*,application/pdf">
       </label>
-      <p class="muted small">…oppure incolla il testo:</p>
-      <textarea id="matText" rows="5" placeholder="Incolla qui appunti o testo"></textarea>
-      <button class="btn primary" id="matSave">Salva materiale</button>
+      <p class="muted small" data-t>…oppure incolla il testo:</p>
+      <textarea id="matText" rows="5" data-t-placeholder placeholder="Incolla qui appunti o testo"></textarea>
+      <button class="btn primary" id="matSave" data-t>Salva materiale</button>
       <p id="matMsg" class="muted"></p>
     </div>
     <div id="matList"></div>
@@ -131,31 +131,31 @@
   <!-- ESERCITAZIONI DEI DOCENTI -->
   <div class="tab hidden" id="tab-esercitazioni">
     <div class="card" id="resImport">
-      <h3>Importa un'esercitazione del docente</h3>
-      <p class="muted small">File HTML preparati dai docenti (es. «Listening INVALSI»). Si aprono qui, in un riquadro protetto.</p>
+      <h3 data-t>Importa un'esercitazione del docente</h3>
+      <p class="muted small" data-t>File HTML preparati dai docenti (es. «Listening INVALSI»). Si aprono qui, in un riquadro protetto.</p>
       <div class="row res-row">
-        <label>Materia <select id="resSubject"></select></label>
-        <label class="grow">File HTML <input type="file" id="resFile" accept=".html,.htm,text/html" multiple></label>
-        <button class="btn primary" id="resAdd" type="button">Importa</button>
+        <label><span data-t>Materia</span> <select id="resSubject"></select></label>
+        <label class="grow"><span data-t>File HTML</span> <input type="file" id="resFile" accept=".html,.htm,text/html" multiple></label>
+        <button class="btn primary" id="resAdd" type="button" data-t>Importa</button>
       </div>
       <div class="row res-row">
-        <label class="grow">oppure incolla un link <input type="url" id="resUrl" placeholder="https://… (pagina o file HTML del docente, Google Drive, claude.ai)"></label>
-        <button class="btn ghost" id="resAddUrl" type="button">Aggiungi da link</button>
+        <label class="grow"><span data-t>oppure incolla un link</span> <input type="url" id="resUrl" data-t-placeholder placeholder="https://… (pagina o file HTML del docente, Google Drive, claude.ai)"></label>
+        <button class="btn ghost" id="resAddUrl" type="button" data-t>Aggiungi da link</button>
       </div>
       <p id="resMsg" class="muted small"></p>
     </div>
     <div class="row res-filter">
-      <label>Mostra <select id="resFilter"><option value="">Tutte le materie</option></select></label>
+      <label><span data-t>Mostra</span> <select id="resFilter"><option value="" data-t>Tutte le materie</option></select></label>
     </div>
     <div id="resList"></div>
     <div id="resViewer" class="res-viewer hidden">
       <div class="row res-bar">
         <b id="resTitle"></b>
-        <button class="btn ghost small" type="button" data-translate-open>🌐 Traduci</button>
-        <a class="btn ghost small" id="resNewTab" target="_blank" rel="noopener">Apri in una nuova scheda</a>
-        <button class="btn ghost small" id="resClose" type="button">Chiudi</button>
+        <button class="btn ghost small" type="button" data-translate-open data-t>🌐 Traduci</button>
+        <a class="btn ghost small" id="resNewTab" target="_blank" rel="noopener" data-t>Apri in una nuova scheda</a>
+        <button class="btn ghost small" id="resClose" type="button" data-t>Chiudi</button>
       </div>
-      <iframe id="resFrame" title="Esercitazione" sandbox="allow-scripts allow-forms allow-modals allow-popups" allow="autoplay"></iframe>
+      <iframe id="resFrame" data-t-title title="Esercitazione" sandbox="allow-scripts allow-forms allow-modals allow-popups" allow="autoplay"></iframe>
     </div>
   </div>
 
@@ -167,33 +167,34 @@
 </section>
 
 <!-- CHAT CON VILLA AI -->
-<button id="vBtn" class="v-btn" type="button" aria-label="Apri la chat con Villa AI" aria-expanded="false" aria-controls="vChat">
+<button id="vBtn" class="v-btn" type="button" data-t-aria-label aria-label="Apri la chat con Villa AI" aria-expanded="false" aria-controls="vChat">
   <img src="assets/villa.webp" alt="" width="64" height="64">
 </button>
-<section id="vChat" class="v-chat hidden" role="dialog" aria-label="Chat con Villa AI">
+<section id="vChat" class="v-chat hidden" role="dialog" data-t-aria-label aria-label="Chat con Villa AI">
   <header>
     <img src="assets/villa.webp" alt="" width="48" height="48">
     <h2>Villa AI</h2>
-    <button class="btn small" type="button" id="vNew">Nuova chat</button>
-    <button class="v-close" type="button" id="vClose" aria-label="Chiudi la chat">✕</button>
+    <button class="btn small" type="button" id="vNew" data-t>Nuova chat</button>
+    <button class="v-close" type="button" id="vClose" data-t-aria-label aria-label="Chiudi la chat">✕</button>
   </header>
   <div class="v-log" id="vLog" role="log" aria-live="polite"></div>
   <form id="vForm">
-    <input id="vInput" placeholder="Scrivi a Villa AI…" aria-label="Il tuo messaggio" maxlength="3000" autocomplete="off">
-    <button class="btn primary" type="submit">Invia</button>
+    <input id="vInput" data-t-placeholder placeholder="Scrivi a Villa AI…" data-t-aria-label aria-label="Il tuo messaggio" maxlength="3000" autocomplete="off">
+    <button class="btn primary" type="submit" data-t>Invia</button>
   </form>
 </section>
 
 <div id="toast" class="toast hidden"></div>
 <dialog id="trDialog" class="tr-dialog">
-  <form method="dialog" class="tr-head"><b>🌐 Traduci</b> <span class="muted small" id="trTarget"></span><button class="btn ghost small" value="close">Chiudi</button></form>
-  <label class="small muted">Testo da tradurre (puoi incollarlo o modificarlo)
+  <form method="dialog" class="tr-head"><b data-t>🌐 Traduci</b> <span class="muted small" id="trTarget"></span><button class="btn ghost small" value="close" data-t>Chiudi</button></form>
+  <label class="small muted"><span data-t>Testo da tradurre (puoi incollarlo o modificarlo)</span>
     <textarea id="trSource" rows="5"></textarea></label>
-  <div class="row"><button class="btn primary" type="button" id="trGo">Traduci</button>
-    <button class="btn ghost small" type="button" id="trRead" title="Ascolta il testo originale">🔊 Originale</button></div>
+  <div class="row"><button class="btn primary" type="button" id="trGo" data-t>Traduci</button>
+    <button class="btn ghost small" type="button" id="trRead" data-t-title title="Ascolta il testo originale" data-t>🔊 Originale</button></div>
   <div id="trOut" class="tr-out"></div>
 </dialog>
-<script src="assets/app.js?v=scuola-12"></script>
-<script src="assets/chat.js?v=scuola-3"></script>
+<script src="assets/i18n.js?v=scuola-1"></script>
+<script src="assets/app.js?v=scuola-13"></script>
+<script src="assets/chat.js?v=scuola-4"></script>
 </body>
 </html>

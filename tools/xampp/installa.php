@@ -45,6 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                        ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), pin_hash = VALUES(pin_hash), active = 1')
             ->execute([$user, $name ?: $user, password_hash($pin, PASSWORD_DEFAULT)]);
 
+        // In locale l'account dell'installazione gestisce anche gli utenti
+        $pdo->prepare('INSERT INTO user_settings (user_id, is_admin) SELECT id, 1 FROM users WHERE username = ?
+                       ON DUPLICATE KEY UPDATE is_admin = 1')->execute([$user]);
+
         $base = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST']
               . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
         $cfg = [

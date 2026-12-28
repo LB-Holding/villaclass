@@ -15,7 +15,8 @@ const grades = $("#grade-dialog");
 const taskDialog = $("#task-dialog");
 const reminderDialog = $("#reminder-dialog");
 const taskForm = $("#task-form");
-let state = { name: "", language: "it", opening: true, tasks: [], grades: [] };
+const languageKey = "villaclass:lang";
+let state = { name: "", language: deviceLanguage(), opening: true, tasks: [], grades: [] };
 let filter = "all";
 let editingId;
 let selectingReminder = false;
@@ -29,6 +30,31 @@ let openedMenu;
 let toastTimer;
 let renderedToday;
 let reading = false;
+
+// Ultima lingua usata su questo dispositivo, altrimenti quella del browser (serve prima dell'accesso).
+function deviceLanguage() {
+  let saved = "";
+  try { saved = localStorage.getItem(languageKey) || ""; } catch { /* storage disattivato */ }
+  if (Object.hasOwn(languages, saved)) return saved;
+  const browser = navigator.language.slice(0, 2).toLowerCase();
+  return Object.hasOwn(languages, browser) ? browser : "it";
+}
+
+// Ricorda la lingua: la legge anche Villa Studio, che si aggiorna da solo quando cambia.
+function rememberLanguage() {
+  try { localStorage.setItem(languageKey, state.language); } catch { /* storage disattivato */ }
+}
+
+function chooseLanguage(language) {
+  state.language = language;
+  rememberLanguage();
+  if (activeAccount) {
+    activeAccount.language = language;
+    saveState();
+    requestAccount({ action: "set_language", language }).catch(() => notify("syncError"));
+  }
+  translate();
+}
 
 function emptyState() {
   return { name: "", language: state.language || "it", opening: true, tasks: [], grades: [] };
@@ -175,8 +201,23 @@ async function switchAccountState(account) {
   filter = "all";
   for (const dialog of document.querySelectorAll("dialog[open]:not(#account-dialog)")) dialog.close();
   $("#open-villa-account").hidden = !account;
+  if (account?.language) state.language = account.language;
+  if (account) rememberLanguage();
   translate();
   await pullState();
+  if (!account || activeAccount?.id !== account.id) return;
+  // La lingua predefinita dell'account vale più di quella salvata nell'agenda.
+  if (activeAccount.language && activeAccount.language !== state.language) {
+    state.language = activeAccount.language;
+    saveState();
+    translate();
+  }
+  if (!activeAccount.language && serverRevision) {
+    // Account creato prima delle lingue predefinite: vale quella già usata nell'agenda.
+    activeAccount.language = state.language;
+    requestAccount({ action: "set_language", language: state.language }).catch(() => {});
+  }
+  rememberLanguage();
 }
 
 function node(tag, className, value) {
@@ -235,6 +276,7 @@ function translate() {
   document.documentElement.lang = language;
   document.title = `VillaClass – ${t("overview")}`;
   $("#language").value = language;
+  $("#account-language").value = language;
   document.querySelectorAll("[data-t]").forEach((item) => { item.textContent = t(item.dataset.t); });
   document.querySelectorAll("[data-aria]").forEach((item) => { item.setAttribute("aria-label", t(item.dataset.aria)); });
   document.querySelectorAll("[data-placeholder]").forEach((item) => { item.placeholder = t(item.dataset.placeholder); });
@@ -665,11 +707,9 @@ async function connectGoogle(kind, senders) {
   render();
 }
 
-for (const select of [$("#language")]) {
+for (const select of [$("#language"), $("#account-language")]) {
   select.addEventListener("change", () => {
-    state.language = select.value;
-    saveState();
-    translate();
+    chooseLanguage(select.value);
     if (connections.open) showConnections(connectionView);
   });
 }
@@ -778,6 +818,7 @@ window.addEventListener("hashchange", updateNavigation);
 window.addEventListener("storage", (event) => {
   if (stateKey && event.key === stateKey) {
     state = readState();
+    if (activeAccount) activeAccount.language = state.language;
     remoteTasks = Array.isArray(state.classroomTasks) ? state.classroomTasks : [];
     translate();
   }
@@ -797,4 +838,5 @@ attachVilla();
 attachSchoolImport();
 translate();
 updateNavigation();
+attachUsers();
 attachAccounts();

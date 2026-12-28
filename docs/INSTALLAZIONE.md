@@ -45,10 +45,15 @@ Il client OAuth in `public/school-config.js` arriva dal progetto creato con Chat
 Claude fa le modifiche e le carica su GitHub → cPanel → Git Version Control → Manage → Pull or Deploy → **Update from Remote** → **Deploy HEAD Commit**. Se c'è un file nuovo in `sql/migrations/`, prima importarlo in phpMyAdmin.
 
 ## Creare o cambiare un account
+Accedi come amministratore → icona account in alto → **Gestisci utenti**: nome, nome utente, PIN, lingua predefinita, accesso attivo.
+Gli account non si cancellano, si disattivano (agenda e progressi restano).
+
+### Primo amministratore (una volta sola)
 1. In `api/config.php` imposta `'setup_token' => 'una-stringa-lunga-casuale'`.
-2. Apri `https://scuola.bellanova-cosmetics.com/api/setup.php?token=…&user=nome&name=Nome&pin=PIN` (PIN di almeno 6 caratteri).
+2. Apri `https://scuola.bellanova-cosmetics.com/api/setup.php?token=…&user=nome&name=Nome&pin=PIN&lang=it&admin=1` (PIN di almeno 6 caratteri, lang = it, de o en).
+   Se il nome utente esiste già, PIN e nome vengono sostituiti.
 3. Rimetti `'setup_token' => ''`.
-Disattivare un account: phpMyAdmin → `users` → `active` = 0.
+4. Il PIN nell'indirizzo resta nei registri del server: cambialo subito da «Gestisci utenti».
 
 ## Tornare indietro
 cPanel → Gestione file → `~/backups/scuola-AAAAMMGG-hhmmss.tar.gz` → Estrai nella cartella home (sovrascrive `scuola.bellanova-cosmetics.com`). La tabella `agenda_state` può restare.
