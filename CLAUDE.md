@@ -4,6 +4,13 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 
 ## Stato (neueste oben)
 
+### 2026-12-28 – Villa Studio in it/de/en, contenuti AI nella lingua scelta, gestione utenti
+- Decisione LB: anche spiegazioni, esercizi ed esami dell'AI seguono la lingua dell'app. Eccezioni (`langRule()` in `api/claude.php`): testi delle lingue straniere e testi della materia/prova di Italiano restano nella loro lingua
+- Lingua predefinita per utente, applicata all'accesso; il menu lingua la aggiorna. Tabella `user_settings` (si crea da sola; separata da `users`, condivisa con Ryan AI)
+- Finestra «Gestisci utenti» (icona account) solo per l'amministratore: `public/users.js` + `api/users.php`. Primo amministratore: `api/setup.php?...&admin=1` (docs/INSTALLAZIONE.md)
+- Utente disattivato: perde l'accesso subito (`requireUser()` controlla `active`)
+- Provato con PHP 8.3 + MariaDB + AI simulata + Chromium; la qualità dei testi AI in de/en va provata con la chiave vera
+
 ### 2026-12-18 – Pubblicato su scuola.bellanova-cosmetics.com, pubblicazione automatica
 - cPanel Git Version Control: `/home/oujnlxzw/repositories/villaclass` (clone HTTPS con token GitHub di sola lettura)
 - Cron ogni 5 minuti: `deploy/auto-pubblica.sh` → se c'è un commit nuovo su main: update + deploy (backup in ~/backups/); registro `~/logs/villaclass-auto.log`
@@ -36,5 +43,6 @@ Contesto generale e storico: `C:\Claude\Scuola\CLAUDE.md`. Questo file descrive 
 - Mai segreti nel repo (`public/api/config.php` è in .gitignore).
 - Cambi di schema: nuovo file in `sql/migrations/`, aggiornare anche `sql/schema.sql`.
 - Bump `?v=` negli index.html quando cambiano JS/CSS.
-- Testi dell'interfaccia: `public/locale.js` (it/de/en), l'ultimo `Object.assign` vince.
+- Testi di Villa Studio: `public/studio/assets/i18n.js`, chiave = testo italiano; nell'HTML `data-t`, nei template `tt()`/`ta()`, altrove `T()`. I valori salvati (materie) restano in italiano.
+- Testi dell'interfaccia di VillaClass: `public/locale.js` (it/de/en), l'ultimo `Object.assign` vince.
 - Il root `.htaccess` del server viene ricomposto da `deploy/deploy.sh` (regole del repo + blocchi cPanel).

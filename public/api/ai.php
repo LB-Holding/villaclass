@@ -1,13 +1,17 @@
 <?php
 /**
  * Endpoint AI per le quattro modalità: Impara, Esercitati, Esame scritto, Esame orale.
- * Tutte le richieste: POST JSON {action, ...}
+ * Tutte le richieste: POST JSON {action, lang, ...}; lang (it|de|en) = lingua in cui l'AI scrive allo studente
  */
 require __DIR__ . '/bootstrap.php';
 require __DIR__ . '/claude.php';
 
 $uid = requireUser();
 $in  = input();
+// Traduzione e lettura degli screenshot hanno già le loro regole sulla lingua
+if (!in_array($in['action'] ?? '', ['translate', 'read_tasks'], true)) {
+    replyLang((string)($in['lang'] ?? ''));
+}
 
 /** Contesto comune: materia, argomento e (opzionale) materiale caricato. */
 function context(int $uid, array $in): string
@@ -141,7 +145,7 @@ switch ($in['action'] ?? '') {
         $res = claudeJson($uid, [['role' => 'user', 'content' =>
             "Domanda: $q\nRisposta di riferimento: $ma\n<risposta_studente>$sa</risposta_studente>"]],
             "Valuta la risposta dello studente (terza media). Considera corretti i concetti anche se espressi con "
-            . "parole diverse; segnala con gentilezza gli errori di italiano più importanti.\n"
+            . "parole diverse; segnala con gentilezza gli errori di lingua più importanti.\n"
             . 'Formato: {"score":0-10,"correct":true|false,"feedback":"2-4 frasi"}');
         saveResult($uid, 'practice', str($in['subject'] ?? '', 50), (float)($res['score'] ?? 0), ['q' => $q]);
         out($res);

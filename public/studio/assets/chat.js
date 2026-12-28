@@ -1,6 +1,6 @@
 /**
  * Villa AI – piccola chat con la mascotte, disponibile in ogni scheda.
- * Usa le utility di app.js ($, api, md, esc, busy, toast).
+ * Usa le utility di app.js ($, api, md, esc, busy, toast) e di i18n.js (tt.
  */
 'use strict';
 
@@ -11,12 +11,12 @@
 
   function render() {
     if (!hist.length) {
-      log.innerHTML = `<div class="msg assistant"><p>Ciao, sono Villa AI! Ti aiuto con lo studio: fammi una domanda su qualsiasi materia.</p></div>
-        <div class="chips">${SUGGEST.map(s => `<button class="chip" type="button">${esc(s)}</button>`).join('')}</div>`;
+      log.innerHTML = `<div class="msg assistant"><p>${tt('Ciao, sono Villa AI! Ti aiuto con lo studio: fammi una domanda su qualsiasi materia.')}</p></div>
+        <div class="chips">${SUGGEST.map(s => `<button class="chip" type="button">${tt(s)}</button>`).join('')}</div>`;
       return;
     }
-    log.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? READ_BTN + (typeof trBtn === 'function' ? trBtn() : '') + md(m.text) : esc(m.text)}</div>`).join('')
-      + (waiting ? '<div class="msg assistant muted">Villa AI sta scrivendo…</div>' : '');
+    log.innerHTML = hist.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? readBtn() + trBtn() + md(m.text) : esc(m.text)}</div>`).join('')
+      + (waiting ? `<div class="msg assistant muted">${tt('Villa AI sta scrivendo…')}</div>` : '');
     // Risposta nuova: mostra l'inizio; altrimenti il fondo
     const last = log.lastElementChild;
     log.scrollTop = !waiting && hist.at(-1).role === 'assistant' ? last.offsetTop - 60 : log.scrollHeight;

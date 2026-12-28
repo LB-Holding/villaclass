@@ -1,7 +1,7 @@
 "use strict";
 
 // Accesso unico (nome utente + PIN) condiviso con Villa Studio: sessione PHP in api/auth.php.
-// Gli account li crea il genitore: qui c'è solo l'accesso, nessuna registrazione.
+// Gli account li crea il genitore (users.js): qui c'è solo l'accesso, nessuna registrazione.
 const accountEndpoint = "api/auth.php";
 const accountUpdatesKey = "villaclass:account-updated";
 let activeAccount = null;
@@ -40,6 +40,7 @@ function attachAccounts() {
     const signedIn = Boolean(activeAccount);
     form.hidden = signedIn;
     signOut.hidden = !signedIn;
+    $("#open-users").hidden = !activeAccount?.admin;
     closeButton.hidden = !signedIn;
     $("#account-heading").textContent = t(signedIn ? "accountTitle" : "accountLogin");
     $("#account-summary").hidden = !signedIn;
@@ -61,6 +62,7 @@ function attachAccounts() {
   async function updateAccount(account) {
     if (activeAccount?.id === account?.id) {
       if (!account) openAccount();
+      else activeAccount = account; // nome, lingua o ruolo possono essere cambiati
       return;
     }
     activeAccount = account;
@@ -97,6 +99,9 @@ function attachAccounts() {
     if (!dialog.open) dialog.showModal();
   }
 
+  $("#account-language").addEventListener("change", () => {
+    $("#account-heading").textContent = t("accountLogin");
+  });
   $("#open-villa-account").addEventListener("click", openAccount);
   dialog.addEventListener("close", () => {
     pin.value = "";

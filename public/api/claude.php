@@ -23,6 +23,39 @@ const SCOPES = [
     'school' => "- Parla solo di argomenti scolastici e di studio. Se lo studente chiede altro, riporta gentilmente la conversazione allo studio.",
 ];
 
+/** Lingue dell'app diverse dall'italiano: nome usato nelle istruzioni e avviso di risposta interrotta. */
+const REPLY_LANGS = [
+    'de' => ['tedesco', '(Die Antwort wurde abgebrochen, weil sie zu lang war: Schreib «weiter» für den Rest.)'],
+    'en' => ['inglese', '(The answer was cut off because it was too long: write “continue” for the rest.)'],
+];
+
+/** Imposta (o legge) la lingua in cui l'AI scrive allo studente; '' = italiano, nessuna regola in più. */
+function replyLang(?string $set = null): string
+{
+    static $lang = '';
+    if ($set !== null) {
+        $lang = isset(REPLY_LANGS[$set]) ? $set : '';
+    }
+    return $lang;
+}
+
+/** Regola sulla lingua, aggiunta in fondo alle istruzioni quando l'app non è in italiano. */
+function langRule(): string
+{
+    if (replyLang() === '') {
+        return '';
+    }
+    $l = REPLY_LANGS[replyLang()][0];
+    return "\n\nLINGUA (regola prioritaria): lo studente usa l'app in $l. Scrivi in $l tutto ciò che legge: spiegazioni, "
+        . "titoli, consegne, domande, opzioni, soluzioni, feedback e giudizi, anche se queste istruzioni, l'argomento o il "
+        . "materiale sono in italiano. Traduci anche i titoli fissi come «Da ricordare». Usa parole semplici.\n"
+        . "Eccezioni: (1) per una lingua straniera, i testi e le frasi su cui lavorare restano nella lingua studiata; "
+        . "(2) per la materia Italiano e la prova di italiano, i testi di lettura, le frasi da analizzare e i testi che lo "
+        . "studente deve scrivere restano in italiano. Anche in questi casi spiegazioni e correzioni sono in $l.\n"
+        . "Lo studente può rispondere in $l: non è un errore e non abbassa il voto, salvo dove l'esercizio chiede "
+        . "un'altra lingua. Se il formato richiesto è JSON, le chiavi restano identiche: traduci solo i valori.";
+}
+
 /** Controlla e incrementa il contatore giornaliero. */
 function checkQuota(int $uid): void
 {
@@ -60,7 +93,7 @@ function claude(int $uid, array $messages, string $system, bool $smart = false, 
     $payload = [
         'model'      => $smart ? $CFG['model_smart'] : $CFG['model_fast'],
         'max_tokens' => $maxTokens ?? (int)$CFG['max_tokens'],
-        'system'     => str_replace('%SCOPE%', SCOPES[$scope] ?? SCOPES['school'], SAFETY_RULES) . "\n\n" . $system,
+        'system'     => str_replace('%SCOPE%', SCOPES[$scope] ?? SCOPES['school'], SAFETY_RULES) . "\n\n" . $system . langRule(),
         'messages'   => $messages,
     ];
 
@@ -103,7 +136,8 @@ function claude(int $uid, array $messages, string $system, bool $smart = false, 
     $text = trim($text);
     if ($truncated && !str_contains($system, 'ESCLUSIVAMENTE con un oggetto JSON')) {
         // Testo interrotto per lunghezza: lo dice chiaramente invece di lasciare un elenco a metà
-        $text = preg_replace('/\n\s*\d+\.\s*$/', '', $text) . "\n\n_(La risposta è stata interrotta perché troppo lunga: scrivi «continua» per il resto.)_";
+        $notice = REPLY_LANGS[replyLang()][1] ?? '(La risposta è stata interrotta perché troppo lunga: scrivi «continua» per il resto.)';
+        $text = preg_replace('/\n\s*\d+\.\s*$/', '', $text) . "\n\n_{$notice}_";
     }
     return $text;
 }

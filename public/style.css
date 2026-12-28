@@ -331,3 +331,10 @@ body { font-size: 16px; }
 .grade-chip.grade-low { background: #fbe9ea; }
 .grade-chip-remove { border: 0; background: transparent; color: #8a7fa3; cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 6px; border-radius: 999px; }
 .grade-chip-remove:hover { background: rgba(0,0,0,.06); color: #c0262d; }
+
+/* Gestione utenti */
+.user-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.user-row small { display: block; }
+.user-row.is-inactive strong { color: var(--muted); text-decoration: line-through; }
+#user-active-row:not([hidden]) { display: flex; align-items: center; gap: 8px; }
+#user-active { width: auto; }

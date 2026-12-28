@@ -10,15 +10,16 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/favicon.svg">
-  <link rel="stylesheet" href="style.css?v=scuola-4">
-  <script src="locale.js?v=scuola-6" defer></script>
+  <link rel="stylesheet" href="style.css?v=scuola-5">
+  <script src="locale.js?v=scuola-7" defer></script>
   <script src="school-config.js" defer></script>
   <script src="school.js" defer></script>
   <script src="villa.js?v=scuola-1" defer></script>
   <script src="school-import.js?v=scuola-8" defer></script>
   <script src="platform-tools.js" defer></script>
-  <script src="account.js?v=scuola-1" defer></script>
-  <script src="app.js?v=scuola-4" defer></script>
+  <script src="account.js?v=scuola-2" defer></script>
+  <script src="users.js?v=scuola-1" defer></script>
+  <script src="app.js?v=scuola-5" defer></script>
 </head>
 <body>
   <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -174,12 +175,37 @@
       <input id="account-name" name="username" required maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
       <label for="account-pin" data-t="accountPin">PIN</label>
       <input id="account-pin" name="password" type="password" required inputmode="numeric" maxlength="50" autocomplete="current-password">
+      <label for="account-language" data-t="language">Lingua</label>
+      <select id="account-language">
+        <option value="it">Italiano</option><option value="de">Deutsch</option><option value="en">English</option>
+      </select>
       <div class="dialog-actions">
         <button type="submit" class="button button-primary" id="account-submit" data-t="accountLogin">Accedi</button>
       </div>
     </form>
     <p id="account-status" role="status"></p>
-    <div class="dialog-actions"><button type="button" class="button button-secondary" id="account-sign-out" data-t="accountSignOut" hidden>Esci</button></div>
+    <div class="dialog-actions"><button type="button" class="button button-secondary" id="open-users" data-t="usersManage" hidden>Gestisci utenti</button><button type="button" class="button button-secondary" id="account-sign-out" data-t="accountSignOut" hidden>Esci</button></div>
+  </dialog>
+
+  <dialog id="users-dialog" aria-labelledby="users-title">
+    <div class="dialog-header"><h2 id="users-title" data-t="usersTitle">Utenti</h2><button type="button" class="icon-button" data-close data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <ul class="plain-list" id="users-list"></ul>
+    <form id="users-form" autocomplete="off">
+      <h3 id="users-form-title"></h3>
+      <div class="form-grid">
+        <div><label for="user-name" data-t="usersName">Nome</label><input id="user-name" required maxlength="100"></div>
+        <div><label for="user-username" data-t="accountName">Nome utente</label><input id="user-username" required minlength="3" maxlength="50" autocapitalize="none" spellcheck="false"></div>
+        <div><label for="user-pin" id="user-pin-label"></label><input id="user-pin" type="password" minlength="6" maxlength="50" autocomplete="new-password"></div>
+        <div><label for="user-language" data-t="usersLanguage">Lingua predefinita</label>
+          <select id="user-language"><option value="it">Italiano</option><option value="de">Deutsch</option><option value="en">English</option></select></div>
+      </div>
+      <label class="user-active" id="user-active-row"><input type="checkbox" id="user-active" checked> <span data-t="usersActive">Può accedere</span></label>
+      <p id="users-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button button-secondary" id="user-cancel" data-t="usersCancel">Annulla</button>
+        <button type="submit" class="button button-primary" id="user-save"></button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="connections-dialog" aria-labelledby="connections-title">
