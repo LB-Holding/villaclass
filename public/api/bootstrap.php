@@ -89,7 +89,65 @@ function requireUser(): int
     if (empty($_SESSION['uid'])) {
         fail('Non autenticato', 401);
     }
-    return (int)$_SESSION['uid'];
+    $uid = (int)$_SESSION['uid'];
+    // Un utente disattivato perde l'accesso subito, anche con una sessione ancora aperta
+    $st = db()->prepare('SELECT 1 FROM users WHERE id = ? AND active = 1');
+    $st->execute([$uid]);
+    if (!$st->fetchColumn()) {
+        $_SESSION = [];
+        fail('Non autenticato', 401);
+    }
+    return $uid;
+}
+
+const APP_LANGS = ['it', 'de', 'en'];
+
+/**
+ * Esegue $fn; se manca la tabella user_settings la crea e riprova (nessuna migrazione manuale necessaria).
+ * Tabella separata perché users è condivisa con Ryan AI e non va modificata.
+ */
+function withUserSettings(callable $fn): mixed
+{
+    try {
+        return $fn();
+    } catch (PDOException $e) {
+        if ($e->getCode() !== '42S02') {
+            throw $e;
+        }
+        db()->exec("CREATE TABLE IF NOT EXISTS user_settings (
+            user_id   INT UNSIGNED NOT NULL PRIMARY KEY,
+            language  CHAR(2)      NULL,
+            is_admin  TINYINT(1)   NOT NULL DEFAULT 0,
+            CONSTRAINT fk_settings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        return $fn();
+    }
+}
+
+/** Dati pubblici di un account attivo (language null = mai impostata). */
+function accountOf(int $uid): ?array
+{
+    $row = withUserSettings(function () use ($uid) {
+        $st = db()->prepare('SELECT u.id, u.username, u.display_name, s.language, s.is_admin
+                             FROM users u LEFT JOIN user_settings s ON s.user_id = u.id
+                             WHERE u.id = ? AND u.active = 1');
+        $st->execute([$uid]);
+        return $st->fetch();
+    });
+    return $row ? [
+        'id' => (int)$row['id'], 'username' => $row['username'], 'name' => $row['display_name'],
+        'language' => $row['language'], 'admin' => (bool)$row['is_admin'],
+    ] : null;
+}
+
+/** Salva la lingua predefinita di un utente. */
+function saveLanguage(int $uid, string $lang): void
+{
+    if (!in_array($lang, APP_LANGS, true)) {
+        fail('Lingua non valida');
+    }
+    withUserSettings(fn() => db()->prepare('INSERT INTO user_settings (user_id, language) VALUES (?, ?)
+        ON DUPLICATE KEY UPDATE language = VALUES(language)')->execute([$uid, $lang]));
 }
 
 /** Stringa pulita e troncata. */

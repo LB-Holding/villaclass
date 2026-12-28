@@ -1,11 +1,12 @@
 <?php
 /**
  * Accesso unico per VillaClass e Villa Studio: nome utente + PIN (tabella users).
- * Gli account li crea solo il genitore (api/setup.php o phpMyAdmin): niente registrazione libera.
+ * Gli account li crea solo il genitore (finestra «Utenti», api/users.php; il primo amministratore con api/setup.php): niente registrazione libera.
  *
- * POST {action:"login", username, pin} → {ok, account:{id, username, name}}
+ * POST {action:"login", username, pin} → {ok, account:{id, username, name, language, admin}}
  * POST {action:"logout"}               → {ok, account:null}
  * POST {action:"me"}                   → {logged, account:{…}|null}
+ * POST {action:"set_language", language} → {ok}   lingua predefinita dell'utente collegato
  */
 declare(strict_types=1);
 
@@ -13,15 +14,6 @@ require __DIR__ . '/bootstrap.php';
 
 $in = input();
 $action = $in['action'] ?? '';
-
-/** Dati pubblici dell'account per il frontend. */
-function accountOf(int $uid): ?array
-{
-    $st = db()->prepare('SELECT id, username, display_name FROM users WHERE id = ? AND active = 1');
-    $st->execute([$uid]);
-    $row = $st->fetch();
-    return $row ? ['id' => (int)$row['id'], 'username' => $row['username'], 'name' => $row['display_name']] : null;
-}
 
 switch ($action) {
     case 'login':
@@ -63,6 +55,10 @@ switch ($action) {
             $_SESSION = []; // utente disattivato nel frattempo
         }
         out(['logged' => $account !== null, 'name' => $account['name'] ?? null, 'account' => $account]);
+
+    case 'set_language':
+        saveLanguage(requireUser(), str($in['language'] ?? '', 2));
+        out(['ok' => true]);
 
     default:
         fail('Azione sconosciuta');

@@ -43,7 +43,8 @@ out(['reply' => claude($uid, chatHistory($history),
     . "Rispondi a domande su tutte le materie, sui compiti, sul metodo di studio e sulla preparazione all'esame di terza media. "
     . "Per i compiti guida passo passo con indizi e domande, senza consegnare il lavoro già fatto. "
     . "Se la domanda non riguarda la scuola, dillo con simpatia in una frase e proponi un argomento di studio.\n"
-    . "Rispondi nella lingua in cui scrive lo studente (italiano, tedesco o altra). "
+    . "Rispondi nella lingua in cui scrive lo studente (italiano, tedesco o altra)"
+    . (($n = REPLY_LANGS[(string)($in['lang'] ?? '')][0] ?? '') !== '' ? "; se non è chiara, in $n" : '') . '. '
     . "Risposte brevi, da chat: di solito 2–6 frasi, markdown semplice; più lunghe solo se serve una spiegazione. "
     . "Non hai accesso a internet. Se non sei sicura di qualcosa, dillo. "
     . "Non chiedere dati personali e sconsiglia di condividerli.",

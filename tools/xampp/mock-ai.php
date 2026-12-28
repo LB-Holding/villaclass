@@ -43,5 +43,9 @@ if (str_contains($sys, 'ESCLUSIVAMENTE con un oggetto JSON')) {
 } else {
     $text = "[Simulazione] Spiegazione di prova.\n\n**Da ricordare**\n- primo punto\n- secondo punto\n\nDomanda: «{$q}»";
 }
+// Mostra che la lingua scelta arriva all'AI (il testo simulato resta in italiano)
+if (preg_match("/usa l'app in (\\w+)/", $sys, $m)) {
+    $text = str_replace('[Simulazione', "[Simulazione in {$m[1]}", $text);
+}
 header('Content-Type: application/json; charset=utf-8');
 echo json_encode(['content' => [['type' => 'text', 'text' => $text]], 'usage' => ['input_tokens' => 1, 'output_tokens' => 1]], JSON_UNESCAPED_UNICODE);
